@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Чекпоинт-ран</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--ink:#0e0b1e;--panel:#1b1446;--pink:#ff4fd8;--teal:#3df2c4;--yel:#ffe14d;--red:#ff4d6a;--lav:#9d7bff;--white:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--white);font-family:"Pixelify Sans",ui-monospace,monospace;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;aspect-ratio:9/16;height:100%;max-width:100%}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none;font-size:clamp(14px,4.4vh,26px);text-shadow:2px 2px 0 var(--ink)}
+.hud .hearts{color:var(--red);letter-spacing:2px}
+.hud .score{text-align:right;line-height:1.05}
+.hud .score small{display:block;color:var(--lav);font-size:.6em}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:0 8%;background:rgba(14,11,30,.55)}
+.screen[hidden]{display:none}
+.screen h1{margin:0;font-size:clamp(26px,7.5vh,52px);line-height:.95;color:var(--yel);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink)}
+.screen p{margin:0;font-size:clamp(13px,2.6vh,19px);line-height:1.3;max-width:30ch}
+.legend{display:flex;gap:4vw;justify-content:center;font-size:clamp(13px,2.4vh,18px)}
+.legend b.ok{color:var(--teal)} .legend b.no{color:var(--red)}
+.btn{font:inherit;font-weight:700;font-size:clamp(16px,3.4vh,24px);padding:1.4vh 7vw;background:var(--teal);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pink);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pink)}
+.btn.alt{background:var(--yel)}
+.big{font-size:clamp(30px,8vh,60px);color:var(--yel);text-shadow:3px 3px 0 var(--ink)}
+a.tg{color:var(--teal)}
+.toast{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:clamp(20px,5vh,36px);color:var(--yel);text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="180" height="320" aria-label="Игровое поле"></canvas>
+  <div class="hud" id="hud" hidden><span class="hearts" id="hearts"></span><span class="score"><span id="score">0</span><small id="dist">0 м</small></span></div>
+  <div class="toast" id="toast"></div>
+  <section class="screen" id="menu">
+    <h1>ЧЕКПОИНТ<br>РАН</h1>
+    <p>Поинт хватает все «бесплатные» игры подряд. Чек на бегу проверяет каждую.</p>
+    <div class="legend"><span><b class="ok">✔ халява</b> — лови</span><span><b class="no">✖ подвох</b> — прыгай</span></div>
+    <p>Тап или пробел — прыжок, в воздухе можно ещё раз.</p>
+    <button class="btn" id="play">Играть</button>
+    <p id="bestMenu"></p>
+  </section>
+  <section class="screen" id="over" hidden>
+    <h1>ИГРА<br>ОКОНЧЕНА</h1>
+    <div class="big" id="final">0</div>
+    <p id="finalInfo"></p>
+    <button class="btn" id="again">Ещё раз</button>
+    <button class="btn alt" id="share" hidden>Поделиться счётом</button>
+    <p>Настоящую халяву Чек проверяет в канале <a class="tg" id="tg" href="#" target="_blank" rel="noopener">«Чекпоинт»</a></p>
+  </section>
+</div></div>
+<script>
+"use strict";
+// ссылка-счётчик «Мини-игра» канала Чекпоинт
+const TG_LINK = "https://t.me/+y55ki4potvgwMGUy";
+const ATLAS = {"png": "data:image/png;base64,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", "cw": 34, "ch": 46, "poses": ["run", "jump", "hurt", "win", "scan"], "legs": {"chek": {"top": "#137a6b", "foot": "#5a34d6"}, "point": {"top": "#9c3f1c", "foot": "#c42fb0"}}};
+const W = 180, H = 320, GROUND = 252, PX = 46;   // logical canvas; Поинт's x
+const C = { ink: "#0e0b1e", sky0: "#1b1446", sky1: "#2a1d6b", sky2: "#3a2699", pink: "#ff4fd8", teal: "#3df2c4", tealD: "#1fb592", yel: "#ffe14d", red: "#ff4d6a", lav: "#9d7bff", stone: "#2d2458", stoneD: "#1c1640", white: "#ffffff" };
+const cv = document.getElementById("cv"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const $ = (id) => document.getElementById(id);
+const img = new Image(); img.src = ATLAS.png;
+const tg = window.Telegram && window.Telegram.WebApp;
+try { if (tg && tg.initData !== undefined) { tg.ready(); tg.expand(); } } catch (e) {}
+$("tg").href = TG_LINK;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let best = +store.get("ckrun-best") || 0;
+const showBest = () => { $("bestMenu").textContent = best ? "Рекорд: " + best : ""; };
+showBest();
+
+// ---------- sound (WebAudio, starts on first tap) ----------
+let ac = null;
+function beep(f0, f1, dur, type = "square", vol = 0.08, delay = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), v = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SFX = {
+  jump: () => beep(330, 660, 0.12), jump2: () => beep(440, 880, 0.1),
+  good: () => { beep(880, 880, 0.07); beep(1320, 1320, 0.12, "square", 0.08, 0.07); },
+  bad: () => beep(220, 80, 0.3, "sawtooth", 0.1), scan: () => beep(1200, 1600, 0.05, "sine", 0.04),
+  flag: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.1, "square", 0.07, i * 0.08)),
+  over: () => [392, 330, 262].forEach((f, i) => beep(f, f * 0.98, 0.18, "triangle", 0.1, i * 0.16)),
+};
+
+// ---------- world ----------
+let S;   // game state
+function reset() {
+  S = { t: 0, x: 0, speed: 72, score: 0, hearts: 3, carts: 0, flags: 0, nextFlag: 150,
+        py: GROUND, vy: 0, jumps: 0, onGround: true, hurt: 0, inv: 0, win: 0,
+        segs: [{ x0: -200, x1: 260 }], spikes: [], carts_: [], fx: [], flagsW: [], genX: 260, over: false, scanT: 0 };
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+function generate() {
+  while (S.genX < S.x + W + 200) {
+    const hard = Math.min(1, S.x / 4000);
+    const gap = Math.random() < 0.35 + 0.25 * hard ? rnd(22, 30 + 22 * hard) : 0;
+    const x0 = S.genX + gap, len = rnd(110, 220) * (1 - 0.3 * hard);
+    S.segs.push({ x0, x1: x0 + len });
+    // a spike on longer segments
+    if (len > 175 && Math.random() < 0.3 + 0.4 * hard) S.spikes.push({ x: x0 + rnd(95, len - 45) });   // far enough from a gap to land first
+    // cartridges: a short arc or single, some above gaps
+    // a ✖ is either low (jump over it) or high (run under it) — never at a height you can't dodge;
+    // ✔ come singly or in an arc that a jump collects
+    const cx = x0 + rnd(20, Math.max(25, len - 30));
+    if (Math.random() < 0.32 + 0.16 * hard) S.carts_.push({ x: x0 + rnd(75, Math.max(80, len - 30)), y: Math.random() < 0.55 ? GROUND - 13 : GROUND - 66, good: false, seen: false, got: false, t: 0 });
+    else {
+      const n = Math.random() < 0.45 ? 1 : Math.random() < 0.6 ? 2 : 3;
+      for (let i = 0; i < n; i++) S.carts_.push({ x: cx + i * 22, y: GROUND - 20 - (n > 1 ? Math.sin((i / (n - 1)) * Math.PI) * 26 : rnd(0, 30)), good: true, seen: false, got: false, t: 0 });
+    }
+    S.genX = x0 + len;
+  }
+  const cut = S.x - 60;
+  S.segs = S.segs.filter((s) => s.x1 > cut); S.spikes = S.spikes.filter((s) => s.x > cut);
+  S.carts_ = S.carts_.filter((c) => c.x > cut && !(c.got && c.t > 0.5)); S.flagsW = S.flagsW.filter((f) => f.x > cut - 40);
+}
+const groundAt = (wx) => S.segs.some((s) => wx >= s.x0 && wx <= s.x1);
+
+// ---------- input ----------
+function jump() {
+  if (S.over || S.hurt > 0.25) return;
+  if (S.onGround) { S.vy = -285; S.onGround = false; S.jumps = 1; SFX.jump(); puff(PX, S.py, 5); }
+  else if (S.jumps < 2) { S.vy = -250; S.jumps = 2; SFX.jump2(); puff(PX, S.py - 10, 4); }
+}
+function press(e) {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) {} }
+  if (state !== "play") return;
+  if (e) e.preventDefault();
+  jump();
+}
+cv.addEventListener("pointerdown", press);
+window.addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { if (state === "play") press(e); else if (e.code === "Space") { e.preventDefault(); start(); } } });
+
+// ---------- effects ----------
+function puff(x, y, n) { for (let i = 0; i < n; i++) S.fx.push({ x: x + rnd(-4, 4), y: y - rnd(0, 3), vx: rnd(-30, -5), vy: rnd(-25, -5), life: rnd(0.25, 0.45), t: 0, c: "#cdbff5" }); }
+function burst(x, y, cols, n = 14) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(30, 90); S.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.3, 0.6), t: 0, c: cols[i % cols.length] }); } }
+let toastT = 0;
+function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("on"); toastT = 1.1; }
+
+// ---------- update ----------
+function hit(kind) {
+  if (S.inv > 0) return;
+  S.hearts--; S.hurt = 0.6; S.inv = 1.6; SFX.bad(); burst(PX, S.py - 20, [C.red, "#ff8a3d", C.yel]);
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  if (S.hearts <= 0) gameOver();
+  else if (kind === "fall") { // respawn on the next solid ground
+    let wx = S.x + PX; while (!groundAt(wx) || !groundAt(wx + 24)) wx += 4;
+    S.x = wx - PX + 8; S.py = GROUND - 60; S.vy = 0;
+  }
+}
+function update(dt) {
+  S.t += dt;
+  if (S.over) { S.fx.forEach((p) => { p.t += dt; }); return; }
+  S.speed = Math.min(175, 72 + S.t * 1.6);
+  S.x += S.speed * dt * (S.hurt > 0.3 ? 0.5 : 1);
+  S.hurt = Math.max(0, S.hurt - dt); S.inv = Math.max(0, S.inv - dt); S.win = Math.max(0, S.win - dt);
+  generate();
+  // physics
+  S.vy += 900 * dt; S.py += S.vy * dt;
+  const wx = S.x + PX, solid = groundAt(wx - 5) || groundAt(wx + 5);
+  if (solid && S.py >= GROUND && S.py - S.vy * dt <= GROUND + 2) { if (!S.onGround) puff(PX, GROUND, 3); S.py = GROUND; S.vy = 0; S.onGround = true; S.jumps = 0; }
+  else if (!solid || S.py < GROUND) S.onGround = false;
+  if (S.py > H + 30) hit("fall");
+  // spikes
+  for (const sp of S.spikes) if (Math.abs(sp.x - wx) < 11 && S.py > GROUND - 9) hit("spike");
+  // cartridges: Чек scans them as they come close, Поинт grabs what he touches
+  for (const c of S.carts_) {
+    if (c.got) { c.t += dt; continue; }
+    if (!c.seen && c.x - wx < 60 + S.speed * 0.8) { c.seen = true; S.scanT = 0.35; S.scanTo = c; SFX.scan(); }
+    if (Math.abs(c.x - wx) < 11 && Math.abs(c.y - (S.py - 20)) < 20) {
+      c.got = true; c.t = 0;
+      if (c.good) { S.score += 10; S.carts++; S.win = 0.4; SFX.good(); burst(c.x - S.x, c.y, [C.teal, C.yel, C.white]); }
+      else hit("bad");
+    }
+  }
+  S.scanT = Math.max(0, S.scanT - dt);
+  // checkpoints
+  const meters = Math.floor(S.x / 10);
+  if (meters >= S.nextFlag) { S.flags++; S.score += 25; S.nextFlag += 250; S.flagsW.push({ x: S.x + W }); }
+  for (const f of S.flagsW) if (!f.hit && f.x < wx) { f.hit = true; SFX.flag(); const heal = S.hearts < 3; if (heal) S.hearts++; toast(heal ? "ЧЕКПОИНТ! +25 ♥" : "ЧЕКПОИНТ! +25"); burst(f.x - S.x, GROUND - 40, [C.yel, C.pink, C.teal, C.white], 22); }
+  S.fx.forEach((p) => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.x -= 0; });
+  S.fx = S.fx.filter((p) => p.t < p.life);
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").classList.remove("on"); }
+  hud();
+}
+
+// ---------- draw ----------
+function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function sky() {
+  const bands = [C.sky0, "#211760", C.sky1, "#31217a", C.sky2];
+  for (let i = 0; i < bands.length; i++) rect(0, i * 52, W, 52, bands[i]);
+  // ordered-dither seams between bands
+  for (let i = 1; i < bands.length; i++) for (let x = 0; x < W; x += 2) rect(x + (i % 2), i * 52 - 1, 1, 1, bands[i]);
+  // stars
+  for (let i = 0; i < 40; i++) { const sx = ((i * 73 - S.x * 0.05) % W + W) % W, sy = (i * 37) % 200; rect(sx, sy, 1, 1, i % 5 === 0 ? C.yel : "#8e7bd6"); }
+  // neon waves, parallax
+  for (let layer = 0; layer < 2; layer++) {
+    const k = layer ? 0.35 : 0.15, base = layer ? 214 : 186, amp = layer ? 16 : 22, col = layer ? C.lav : C.pink;
+    for (let x = 0; x < W; x++) { const wx = x + S.x * k, y = base + Math.sin(wx / (layer ? 31 : 47)) * amp; rect(x, y, 1, 2, col); if (layer) rect(x, y + 2, 1, H, "#1f1650"); }
+  }
+}
+function ground() {
+  for (const s of S.segs) {
+    const x0 = s.x0 - S.x, x1 = s.x1 - S.x; if (x1 < -10 || x0 > W + 10) continue;
+    rect(x0, GROUND, x1 - x0, H - GROUND, C.stoneD);
+    for (let x = Math.floor(x0); x < x1; x += 12) for (let r = 0; r < 4; r++) rect(x + (r % 2) * 6, GROUND + 4 + r * 8, 11, 7, C.stone);
+    rect(x0, GROUND, x1 - x0, 3, C.teal); rect(x0, GROUND + 3, x1 - x0, 1, C.tealD);
+    for (let x = Math.ceil(x0 / 5) * 5; x < x1; x += 5) rect(x, GROUND - 1 - ((x * 7 + Math.floor(s.x0)) % 3 === 0 ? 1 : 0), 1, 1, "#7dffd9");
+  }
+  for (const sp of S.spikes) { const x = sp.x - S.x; for (const dx of [-6, 0, 6]) for (let i = 0; i < 5; i++) rect(x + dx - 3 + i * 0.6, GROUND - 2 - i * 2, 6 - i * 1.2, 2, i >= 3 ? C.red : C.white); }
+  for (const f of S.flagsW) { const x = f.x - S.x; rect(x, GROUND - 44, 2, 44, C.white); rect(x + 2, GROUND - 44, 18, 11, f.hit ? C.teal : C.yel); rect(x + 6, GROUND - 41, 2, 2, C.ink); rect(x + 8, GROUND - 39, 2, 2, C.ink); rect(x + 10, GROUND - 41, 2, 2, C.ink); rect(x + 12, GROUND - 43, 2, 2, C.ink); }
+}
+function mark(x, y, good, s = 1) {   // ✔ / ✖ drawn in pixels
+  const pts = good ? [[0, 2], [1, 3], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]] : [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [4, 0], [3, 1], [1, 3], [0, 4]];
+  for (const [a, b] of pts) rect(x + a * s, y + b * s, 2 * s, 2 * s, good ? C.teal : C.red);
+}
+function cartridge(c) {
+  const x = c.x - S.x, bob = Math.sin(S.t * 4 + c.x) * 1.5;
+  if (c.got) {
+    if (c.good) return;
+    g.globalAlpha = Math.max(0, 1 - c.t * 2); mark(x - 5, c.y - 30 - c.t * 30, false, 1.5); g.globalAlpha = 1; return;
+  }
+  const y = c.y + bob, body = c.seen ? (c.good ? "#8fd6ff" : "#ff8a3d") : "#b9a8f0";
+  rect(x - 8, y - 9, 16, 18, C.ink); rect(x - 7, y - 8, 14, 16, body); rect(x - 5, y - 6, 10, 7, C.white);
+  rect(x - 6, y + 4, 12, 2, "rgba(14,11,30,.35)");
+  if (!c.seen) { rect(x - 2, y - 5, 4, 1, C.ink); rect(x + 1, y - 4, 1, 2, C.ink); rect(x - 1, y - 2, 2, 1, C.ink); rect(x - 1, y, 2, 1, C.ink); }
+  else mark(x - 7, y - 21, c.good);
+}
+function drawSprite(row, pose, x, y, flip = false, alpha = 1) {
+  if (!img.complete || !ATLAS.cw) return;
+  const col = ATLAS.poses.indexOf(pose), cw = ATLAS.cw, ch = ATLAS.ch;
+  g.save(); g.globalAlpha = alpha; g.translate(Math.round(x), Math.round(y));
+  if (flip) g.scale(-1, 1);
+  g.drawImage(img, col * cw, row * ch, cw, ch, -cw / 2, -ch, cw, ch); g.restore();
+}
+function legs(key, x, y, phase, air) {   // two legs under the sprite's torso, running cycle
+  const L = ATLAS.legs[key]; if (!L) return;
+  const off = air ? [-1, 1] : [Math.round(Math.sin(phase) * 2.5), Math.round(-Math.sin(phase) * 2.5)];
+  [[-5, off[0]], [2, off[1]]].forEach(([lx, o]) => { rect(x + lx + o, y - 9 + (air ? -1 : 0), 4, 5, L.top); rect(x + lx + o - (o > 0 ? 0 : 1), y - 4 + (air ? -1 : 0), 5, 3, L.foot); });
+}
+function heroes() {
+  const blink = S.inv > 0 && Math.floor(S.t * 12) % 2 === 0;
+  // Чек hovers behind and above, scanning ahead
+  const kx = PX - 26, ky = GROUND - 58 + Math.sin(S.t * 3) * 3;
+  if (S.scanT > 0 && S.scanTo && !S.scanTo.got) {
+    const tx = S.scanTo.x - S.x, ty = S.scanTo.y; g.globalAlpha = 0.85;
+    for (let i = 0; i <= 24; i++) { const u = i / 24; if ((i + Math.floor(S.t * 30)) % 3 === 0) continue; rect(kx + 8 + (tx - kx - 8) * u, ky - 25 + (ty - ky + 25) * u, 2, 1, C.yel); }
+    g.globalAlpha = 1;
+  }
+  rect(kx - 6, ky + 1, 12, 2, "rgba(61,242,196,.35)");
+  drawSprite(0, S.scanT > 0 ? "scan" : S.over ? "hurt" : S.win > 0 ? "win" : "run", kx, ky + 2);
+  if (!blink) {
+    const pose = S.hurt > 0 || S.over ? "hurt" : !S.onGround ? "jump" : S.win > 0 ? "win" : "run";
+    const bobY = S.onGround ? Math.abs(Math.sin(S.x / 9)) * -1.5 : 0;
+    legs("point", PX, S.py + 0, S.x / 9, !S.onGround);
+    drawSprite(1, pose, PX, S.py + 1 + bobY);
+  }
+}
+function draw() {
+  sky(); ground();
+  S.carts_.forEach(cartridge);
+  heroes();
+  for (const p of S.fx) { g.globalAlpha = Math.max(0, 1 - p.t / p.life); rect(p.x, p.y, 2, 2, p.c); }
+  g.globalAlpha = 1;
+}
+function hud() {
+  $("hearts").textContent = "♥".repeat(Math.max(0, S.hearts)) + "♡".repeat(Math.max(0, 3 - S.hearts));
+  $("score").textContent = S.score + Math.floor(S.x / 10);
+  $("dist").textContent = Math.floor(S.x / 10) + " м · ✔ " + S.carts;
+}
+
+// ---------- flow ----------
+let state = "menu", last = 0;
+function start() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  reset(); generate(); state = "play";
+  $("menu").hidden = true; $("over").hidden = true; $("hud").hidden = false; hud();
+}
+function gameOver() {
+  S.over = true; state = "over"; SFX.over();
+  const total = S.score + Math.floor(S.x / 10), isBest = total > best;
+  if (isBest) { best = total; store.set("ckrun-best", String(best)); }
+  setTimeout(() => {
+    $("final").textContent = total;
+    $("finalInfo").textContent = (isBest ? "Новый рекорд! " : "Рекорд: " + best + ". ") + "Пробежал " + Math.floor(S.x / 10) + " м, поймал халявы: " + S.carts + ".";
+    $("over").hidden = false; showBest();
+    // inside Telegram the score goes to the chat leaderboard via the bot (see README)
+    if (window.TelegramGameProxy && /tgShareScoreUrl/.test(location.hash)) $("share").hidden = false;
+  }, 700);
+}
+$("play").addEventListener("click", start);
+$("again").addEventListener("click", start);
+$("share").addEventListener("click", () => { try { window.TelegramGameProxy.shareScore(); } catch (e) {} });
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+  if (state !== "menu") update(dt);
+  else { S.t += dt; S.x += 40 * dt; generate(); }
+  draw();
+  requestAnimationFrame(loop);
+}
+reset(); generate();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
