@@ -16,38 +16,47 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--white);font-fam
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 /* phone: the whole screen; desktop: a portrait column. Canvas height follows the stage's proportions (see fit()) */
 #stage{position:relative;height:100%;width:min(100%,calc(var(--vh,100vh)*0.6))}
-.btn,a,.arrow,.snd{touch-action:manipulation}
+.btn,a,.arrow,.tb,input{touch-action:manipulation}
 #cv{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(10px + var(--top-inset,0px)) 12px 10px;pointer-events:none;font-size:clamp(14px,4.4vh,26px);text-shadow:2px 2px 0 var(--ink)}
 .hud .hearts{color:var(--red);letter-spacing:2px}
 .hud .pows{display:block;color:var(--yel);font-size:.55em;letter-spacing:0;margin-top:4px;line-height:1.35}
 .hud .score{text-align:right;line-height:1.05}
 .hud .score small{display:block;color:var(--lav);font-size:.6em}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;text-align:center;padding:var(--top-inset,0px) 7% env(safe-area-inset-bottom,0px);background:rgba(14,11,30,.6)}
-.screen h1{margin:0;font-size:clamp(26px,7.5vh,52px);line-height:.95;color:var(--yel);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink)}
-.screen h2{margin:0;font-size:clamp(18px,3.6vh,26px);color:var(--yel);text-shadow:2px 2px 0 var(--pink)}
-.screen p{margin:0;font-size:clamp(13px,2.4vh,19px);line-height:1.3;max-width:32ch}
-.legend{display:flex;gap:4vw;justify-content:center;flex-wrap:wrap;font-size:clamp(13px,2.3vh,18px)}
+.topbtns{position:absolute;left:50%;top:calc(6px + var(--top-inset,0px));transform:translateX(-50%);z-index:6;display:flex;gap:6px}
+.tb{font:inherit;font-size:clamp(16px,3.6vh,24px);line-height:1;padding:6px 10px;background:rgba(14,11,30,.6);color:var(--white);border:2px solid var(--lav);cursor:pointer}
+.screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;text-align:center;padding:calc(var(--top-inset,0px) + 44px) 7% calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(14,11,30,.66);overflow-y:auto}
+.screen h1{margin:0;font-size:clamp(26px,7vh,52px);line-height:.95;color:var(--yel);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink)}
+.screen h2{margin:0;font-size:clamp(17px,3.3vh,26px);color:var(--yel);text-shadow:2px 2px 0 var(--pink)}
+.screen p{margin:0;font-size:clamp(13px,2.3vh,19px);line-height:1.3;max-width:32ch}
+.legend{display:flex;gap:4vw;justify-content:center;flex-wrap:wrap;font-size:clamp(13px,2.2vh,18px)}
 .legend b.ok{color:var(--teal)} .legend b.no{color:var(--red)}
-.btn{font:inherit;font-weight:700;font-size:clamp(16px,3.2vh,24px);padding:1.3vh 7vw;background:var(--teal);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pink);cursor:pointer}
+.btn{font:inherit;font-weight:700;font-size:clamp(16px,3.1vh,24px);padding:1.2vh 7vw;background:var(--teal);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pink);cursor:pointer}
 .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pink)}
 .btn.alt{background:var(--yel)}
-.btn.small{font-size:clamp(14px,2.6vh,19px);padding:1vh 5vw}
+.btn.small{font-size:clamp(13px,2.4vh,18px);padding:1vh 3.5vw}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px}
+.grid2 .btn{padding:1.1vh 2vw}
 .big{font-size:clamp(30px,8vh,60px);color:var(--yel);text-shadow:3px 3px 0 var(--ink)}
 a.tg{color:var(--teal)}
-.toast{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:clamp(18px,4.6vh,34px);color:var(--yel);text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s;padding:0 6%}
+.toast{position:absolute;left:0;right:0;top:22%;z-index:4;text-align:center;font-size:clamp(18px,4.4vh,34px);color:var(--yel);text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s;padding:0 6%}
 .toast.on{opacity:1}
+.hint{position:absolute;left:6%;right:6%;bottom:calc(18% + env(safe-area-inset-bottom,0px));z-index:4;text-align:center;font-size:clamp(15px,3vh,22px);background:rgba(14,11,30,.8);border:2px solid var(--yel);padding:8px 10px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-.snd{position:absolute;left:50%;top:calc(6px + var(--top-inset,0px));transform:translateX(-50%);z-index:5;font:inherit;font-size:clamp(16px,3.6vh,24px);line-height:1;padding:6px 10px;background:rgba(14,11,30,.6);color:var(--white);border:2px solid var(--lav);cursor:pointer}
-.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1vh;width:100%;max-width:340px;font-size:clamp(13px,2.3vh,17px);text-align:left}
-.tasks li{display:flex;justify-content:space-between;gap:10px;background:rgba(27,20,70,.9);border:2px solid var(--lav);padding:8px 10px}
-.tasks li.done{border-color:var(--teal);color:var(--teal)}
-.tasks li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.skin{display:flex;align-items:center;gap:5vw}
-.arrow{font:inherit;font-size:clamp(20px,4vh,30px);width:2.2em;height:2.2em;background:var(--panel);color:var(--white);border:2px solid var(--lav);cursor:pointer}
-#skinCv{width:clamp(68px,12vh,102px);height:auto;aspect-ratio:34/46;image-rendering:pixelated;image-rendering:crisp-edges}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8vh;width:100%;max-width:360px;font-size:clamp(12px,2.1vh,16px);text-align:left}
+.list li{display:flex;justify-content:space-between;gap:10px;background:rgba(27,20,70,.92);border:2px solid var(--lav);padding:6px 9px}
+.list li.done{border-color:var(--teal);color:var(--teal)}
+.list li.me{border-color:var(--yel);color:var(--yel)}
+.list li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.list li .sub{display:block;color:var(--lav);font-size:.85em}
+.list li.done .sub{color:#9dffe6}
+.scroll{max-height:52vh;overflow-y:auto;width:100%;display:flex;justify-content:center}
+.row{display:flex;align-items:center;gap:4vw}
+.arrow{font:inherit;font-size:clamp(18px,3.6vh,28px);width:2.1em;height:2.1em;background:var(--panel);color:var(--white);border:2px solid var(--lav);cursor:pointer}
+#skinCv{width:clamp(60px,11vh,96px);height:auto;aspect-ratio:34/46;image-rendering:pixelated;image-rendering:crisp-edges}
 .lock{color:var(--red)}
-.ver{position:absolute;right:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--lav);opacity:.7;pointer-events:none}
+input.code{font:inherit;font-size:clamp(18px,3.6vh,26px);text-align:center;text-transform:uppercase;width:100%;max-width:300px;padding:10px;background:var(--panel);color:var(--white);border:3px solid var(--lav);-webkit-user-select:text;user-select:text}
+.ver{position:absolute;right:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--lav);opacity:.7;pointer-events:none;z-index:7}
 </style>
 </head>
 <body>
@@ -55,43 +64,90 @@ a.tg{color:var(--teal)}
   <canvas id="cv" width="180" height="320" aria-label="Игровое поле"></canvas>
   <div class="hud" id="hud" hidden><span class="hearts"><span id="hearts"></span><span class="pows" id="pows"></span></span><span class="score"><span id="score">0</span><small id="dist">0 м</small></span></div>
   <div class="toast" id="toast"></div>
-  <button class="snd" id="snd" type="button" aria-label="Звук">🔊</button>
+  <div class="hint" id="hint" hidden></div>
+  <div class="topbtns"><button class="tb" id="pauseBtn" type="button" aria-label="Пауза" hidden>⏸</button><button class="tb" id="snd" type="button" aria-label="Звук">🔊</button></div>
+
   <section class="screen" id="menu">
     <h1>ЧЕКПОИНТ<br>РАН</h1>
     <p>Поинт хватает все «бесплатные» игры подряд. Чек на бегу проверяет каждую.</p>
     <div class="legend"><span><b class="ok">✔ халява</b> — лови</span><span><b class="no">✖ подвох</b> — прыгай</span></div>
-    <p>Тап — прыжок, в воздухе ещё раз. Бонусы: щит, магнит, x2, радар, ♥. Каждые 500 м — новый мир.</p>
+    <p>8 миров, боссы, бонусы. Тап — прыжок.</p>
     <button class="btn" id="play">Играть</button>
-    <button class="btn alt small" id="openTasks">Задания и скины · <span id="starsMenu">0</span> ⭐</button>
+    <div class="grid2">
+      <button class="btn alt small" id="openHeroes">⭐ Задания и герои</button>
+      <button class="btn alt small" id="openTop">🏆 Рекорды</button>
+      <button class="btn alt small" id="openAch">🎖 Достижения</button>
+      <button class="btn alt small" id="openCode">🔑 Код из канала</button>
+    </div>
     <p id="bestMenu"></p>
   </section>
-  <section class="screen" id="tasks" hidden>
+
+  <section class="screen" id="heroes" hidden>
     <h2>ЗАДАНИЯ ДНЯ</h2>
-    <ul class="tasks" id="taskList"></ul>
-    <p>За каждое задание — ⭐. У тебя: <b id="starsN">0</b> ⭐</p>
+    <ul class="list" id="taskList"></ul>
+    <p>За задания и достижения — ⭐. У тебя: <b id="starsN">0</b> ⭐</p>
+    <h2>ГЕРОЙ</h2>
+    <div class="row"><button class="arrow" id="charPrev" type="button" aria-label="Другой герой">◀</button><p id="charName" style="min-width:9ch"></p><button class="arrow" id="charNext" type="button" aria-label="Другой герой">▶</button></div>
+    <p id="charInfo"></p>
     <h2>СКИН ПОИНТА</h2>
-    <div class="skin"><button class="arrow" id="skinPrev" type="button" aria-label="Предыдущий скин">◀</button><canvas id="skinCv" width="34" height="46"></canvas><button class="arrow" id="skinNext" type="button" aria-label="Следующий скин">▶</button></div>
+    <div class="row"><button class="arrow" id="skinPrev" type="button" aria-label="Предыдущий скин">◀</button><canvas id="skinCv" width="34" height="46"></canvas><button class="arrow" id="skinNext" type="button" aria-label="Следующий скин">▶</button></div>
     <p id="skinName"></p>
-    <button class="btn small" id="tasksBack">Назад</button>
+    <button class="btn small" data-back>Назад</button>
   </section>
+
+  <section class="screen" id="ach" hidden>
+    <h2>ДОСТИЖЕНИЯ</h2>
+    <p id="achCount"></p>
+    <div class="scroll"><ul class="list" id="achList"></ul></div>
+    <button class="btn small" data-back>Назад</button>
+  </section>
+
+  <section class="screen" id="top" hidden>
+    <h2>РЕКОРДЫ</h2>
+    <p id="topInfo"></p>
+    <div class="scroll"><ul class="list" id="topList"></ul></div>
+    <button class="btn small" data-back>Назад</button>
+  </section>
+
+  <section class="screen" id="code" hidden>
+    <h2>СЕКРЕТНЫЙ КОД</h2>
+    <p>Раз в неделю в канале «Чекпоинт» спрятан код. Он открывает секретный скин «Агент» и даёт 2 ⭐.</p>
+    <input class="code" id="codeIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="КОД" aria-label="Секретный код">
+    <button class="btn" id="codeGo">Проверить</button>
+    <p id="codeMsg"></p>
+    <button class="btn small" data-back>Назад</button>
+  </section>
+
+  <section class="screen" id="pause" hidden>
+    <h1>ПАУЗА</h1>
+    <button class="btn" id="resume">Продолжить</button>
+    <button class="btn alt small" id="quit">В меню</button>
+  </section>
+
   <section class="screen" id="over" hidden>
     <h1>ИГРА<br>ОКОНЧЕНА</h1>
     <div class="big" id="final">0</div>
     <p id="finalInfo"></p>
     <p id="overTasks"></p>
+    <p id="overRank" hidden></p>
     <button class="btn" id="again">Ещё раз</button>
-    <button class="btn alt small" id="overMenu">Задания и скины</button>
-    <button class="btn alt small" id="share" hidden>Поделиться счётом</button>
+    <div class="grid2">
+      <button class="btn alt small" id="share">📤 Позвать друга</button>
+      <button class="btn alt small" id="overMenu">Меню</button>
+    </div>
     <p>Настоящую халяву Чек проверяет в канале <a class="tg" id="tg" href="#" target="_blank" rel="noopener">«Чекпоинт»</a></p>
   </section>
-  <span class="ver">v5</span>
+  <span class="ver">v6</span>
 </div></div>
 <script>
 "use strict";
-// ссылка-счётчик «Мини-игра» канала Чекпоинт
-const TG_LINK = "https://t.me/+y55ki4potvgwMGUy";
-const ATLAS = {"png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAEUCAYAAAC7wa0zAAAeXUlEQVR42u2df4xc1XXHz0yfgiy0psXrKmIfYFaOsVVKLHBskH9s2bV2UXDArBq7Cm6MCLIVKBZYLSFy4qorSMCtCMKBCitBdkKjQqqNcZeqXmGn/rEiuECX1JGNY61/zaKquyaqrQgROUz/8N7ZO3fu73vuvDcz50iWvev73v287/3eH++9O3MKECk62nvLpXevAACA9NZPYHxyuAAZBHE0B0eRxCCORuAohlbY0d5bzloM4mh+jmJoryi9ewUwmKzEII7m5yhgDuFZTSvE0fwcBUyYLNc+xNHcHAXbykJgsQQijtblSGwABiZ2WlW48+JYze/OHnoPOtZDOUQY4iCOgg6CAcgqcI2zh96DS+uHnEUhDuJQGpVBYACEiEIcxKF8PCVCHGxbCgfblqKAXLf8Fkh2rbJa0xAHcRjXqDzEiosjkFUQB3FIp37VkP77Rb8KquQP3vkTp6mGOIhD5EhMd2a/X/QrODr+FPQsa4N9hy86AbBjblq0pQbG9Q6RcYQEJoeoh0wfVZkYeti0j1imkdpF+wqVb5TBHZ3Qs6wNepa1WRmUP+bo+FNBvY5xfGHxLfCFxbdUzq9jkZXB4uCvjdXF/yz7XWw9xPpleohlsDl8w4YjsTnRhd99Dvo3/BoGd3QCAED/hsu9SjaCAEBVOddR2BQzPzPNoaqDNYquTEjwevRvGKv8zdex7/DFqv+TlcHWQ1UHr0dMDrGjqPyhKxNk1P888l6VQWVG5MVQGRmrUdj5ZcIzDl2Z0OD10J1bNGvsTqvTQ1cmBofOH6oyKLunWEXsIlUjCGsY01QUGjYXh20MmR7semXXalMmVAO+Q8oa3qZMI0TRtVHYRapGENGwmI3Dzs3qFn+2LYNpUn7UlK1RdWUwQzSjb5m8dpjExyCq9QZv1lg9V3Y+U+PHYMhDhxHPy4wg04MvE2M0FY2oWwr5tEviYxDVekM0Z+zpxZajHksPfi0mdtjYSxH+vDo9YreJ6eZJNROjGlV1k4BlDp+tYlgcfN0hW9/EG8oQUzS6HrJBJESTBHNdEtIw4laxrbPvh86xrVE5Lq0fqqn3a4VrUKa/0JGr0fXA9kci28Fy3fJbKq+2blq0Rfnmwbbimzrc34CA8IotKw4XPWxZWkUPTI5E3GndsR7KMHZLjSiA9C7Xd/9jDA6w2HlOeuRDj8TUa2SbBuoVxEEcYNo4nexaVQUTe2MsqxO4vYljnQMQkwMAgK9TZJPd0NisE21irHNA+9mhPOqRpT8S3RB/dte0SKEAugs3HRODg5lONeXxH7UAbucQM5ivYfnj72/rFG+Yyip9stYja38kxvUIAIzB0PQBXI8z3UG6fNqQ1Seen+dgwvgGYxqfHC50tPeWbRpFFJQZlBnOVQ92/NlD7wF8sRMaVY8Y/lDNYuOTw4XECNPeW+ZHD9mUJQvxmNBPOuouDuMZpe1ozxpTNKytHq6dI896YPlDDNlMk7gMzZUTrdirLb/zYF9wg5guZqxzwIpDd44QRv7YVtcD3R+Smcb4uX7bdQsAwJPfuxu+9dgeucCdUHYdVX2F4zl8zzE+OVzYOvv+2g+ZWU5tOj3YiLUVhpy+iCFLPWL6AzDeTGFAYIoTUwybNTVbl5lGD57j/hV7Yef6vijfUlJPPbD8IdOjKib+3O0rfcRHJJfWD1U1DKtcJsbOg31Wjzp833G7cMT4epuO9t6yaFIdx6mzx+DA6Ue96smrHiH+0OkhXrP2ZspmWFdBKNdXFtO/6f9lBtFxdM15zssgPuGiB9b3MmWlB7Y/TNecGJ8hTi1sB/7tX5Qwutj6RW4Yn9ipfVYYapI8RCtwYPoDMHf4y4Z1U3TNeQ7t8QlF/sPVH1G3+T01WCjU8+sIiYM4oiabiBk+y4YYSw3iqC97wdbtGG+W8iQSBe7bLGpXCgoKCgoKCgoKCgoKCgoKwPvMFAS8+wXFXsl6Pb4gjubkqMsD/86xrdHehhBHa3AkMQH4jyVk+UCYOBqfoxgTgA31WYlBHM3DUYzZS7IM4iAOq/e/He295eUXDpeXXzhcrvc6iDiaj6NQr21hGNMMcbQuR8EGoLT/Abva/v2Fml+dOH4euvekKDuwiKN1ObTb/CoAkgpcgwH5fLiNOIijoIVAAAgRhTiIQ5tdugribw5e/oMQ8+bPgv13l6yzGBMHcYD2gT8P8fcrsnuMQBzEocouLRvSt2xfHFTJU48ccZpqiIM4RI7EdGe2Zfti+P5HP4W2O26Giz//pRNA5ZjtX66Bcb1DZBxBgcgh6iHTR1kmgh427VNTpoHaRftmim+Uzp88AW133Axtd9xsZVD+mO9/9NOgXsc4WBZjdn4di6wMFgd/bawu/mfZ72LrIdYv00Msg83hGzYcVptS5v82geNfeRo6f/IEAACMfeVpAADpCAIAVeVcR2FTHL/yUuX8qjpYo+jKhASvxxj3N1/HxZ//sur/ZGWw9VDVwesRk0PsKCp/6MqgZJdmBpUZkRdDZWSsRmHnlwnPOHRlACm7tMmAolljd1qdHroyMTh0/lCVQdmUwipiF6kaQVjDmKai0LC5OGxjyPRg1yu7VpsyoRrwHVLW8DZloFmyS/OCs4tUjSCiYTEbh52b1S3+bFsG06T8qClbo+rKYIZoRt8yee0wiY9BVOsN3qyxeq7sfKbGj8GQhw4jnpcZQaYHXybGaCoaUbcU8mmXxMcgqvWGaM7Y04stRz2WHvxaTOywsZci/Hl1esRuE9PNk2omjpa0l5/KsMzhs1UMiwMru7R4QxliikbXQzaIhGiSYK5LQhpG3CqWdr8Mpcc/jsrRvSetqbdw8zDK9Bc6cjW6Htj+SGQ7WObNnwUAU6+2tn9Z+ebBtuK/utrjDQgIr9gy4nDRw5alVfTA5KjJLt29p7dcmv9xjSiA9C7Xd/9jDA6AFEy7zkmPfOiRmHqNbNNAvYI4iMO4cXr/3aUqmNgbY1mdwO1NTLfNgJgcAAB8nSKb7IbGZp1oE+m2Gcbs0nnTI0t/JLohfj+UKiKFAuguXH1MCt17UojBwUx34rjFRy1geucQM5ivYauOv/Nh4YZJnd4oaz2y9kdiggEAAC4DC9/jTHeQXBNYZZfu3lM9iogcTBjf4D9E1tHeW2YCuQhaenxWleFc9WAGP3H8PMy708IMOdUjhj+Cs0vzo0e6LbV7vFJ1zAyUHADVFweozyhtR3vWmNOGddPDtXPkWQ8sf9SEZKZJXIZm5v7S0uf109vIpppjvJ4lai4m3TbDikN3DptpzqyJjx7QVHqE+6M6ZDONMbu0bt2y4seTcPAv260ETrf1Omfs0zduasXha5DxyeFC2g1lsU7d1GarR2U03POy05cwZKlHTH8Axpsp04XZwNg8owsNTFF0xqmsy1gnFEYPGUdp6fOQ7tlU11xPMfTA8odMj6r/f9Tjm1LExxV8w6z48WTl3yJMOrLJ6lGH7ztuF45Y2aVlJlVxjJw+DmvHX4yWXToLPUL8odPDObu07eMKzOnfJpuyag0k43i14yEvg4QE5kiWVz2w/eGdXZo9Q2QL2xPPDSgBdNPMvEenvw67dKf+WWGoMeo13bU6B6Y/ADsXqjis2/RcrMcnWYxkxAHOz2Rd/BF1m1/h9fm5yGJMHK3HQdmliYOySwNlIQbKLk1BQUFBQUFBQUFBQUFBQUEB9couXbp9rvT/0rdO1jWLMXE0H0ddHviXbp+biyzGxNG4HFGzS6dvnYQ8PBAmjsbnKMYEYEN9VmIQR/NwFGP2kiyDOJqLo4C9YGa9g18813PRThzNyUHZpYmjibJLn7LMHnxKkj149Dx0b0bKYkwcLcuhzy7NAE4hZA+eAvL6EB1xtDxHQQtxCjl7sKMoxEEc+uzSPMSfHrz8ByHmLZwF+591yGJMHMQBugf+PMR/Z5jFmDiIQ5ldWjKk3/fE8qBK/unpQ05TDXEQh8iRmO7M7ntiOQwdeAV6rp4N+z6acAJgx9z3xLoaGNc7RMYREpgcoh4yfVRlYuhh0z5imUZql6L+BNONMrhwCfRcPRt6rp5tZVD+mKEDrwT1OsbBshiz8+tYZGWwOPhrY3XxP8t+F1sPsX6ZHmIZbA7fsOGw2pRyYe610D/6NgwuXAIAAP2jbwMASEcQAKgq5zoKm2LmyXOV86vqYI2iKxMSvB7833wd+z6aMJbB1kNVB69HTA6xo6j8oSuDkl2aGVRmRF4MlZGxGoWdXyY849CVAaTs0iYDimaN3Wl1eujKxODQ+UNVBmVTCquIXaRqBGENY5qKQsPm4rCNIdODXa/sWm3KhGrAd0hZw9uUgWbJLs0Lzi5SNYKIhsVsHHZuVrf4s20ZTJPyo6ZsjaorgxmiGX3L5LXDJD4GUa03eLPG6rmy85kaPwZDHjqMeF5mBJkefJkYo6loRN1SyKddEh+DqNYbojljTy+2HPVYevBrMbHDxl6K8OfV6RG7TUw3T6qZOFrSXn4qwzKHz1YxLA6s7NLiDWWIKRpdD9kgEqJJgrkuCWkYcatYesPLUNr/cVSO7s1pTb2FtmGU6S905Gp0PbD9UZTtYAHu1daqrnVaGP6PKlZ1ebwBAcgFh4settNbq+iByVGQf+31x9He5areJ5cv/nPZNILE4KgdQf6iQHrkT49E1WvmLZyl3DRQryAO4jBnl362VAUTe2MsqxO4vYlp9wyIyQEAwNcpskmzS+9Hyi7dbZFdOmd6ZOkPdXbpzdNChQKxdY3LLvLLx6TQvTmFGBzMdCdGLT5qAdM7h5jBfA1bdfwNQs7PGzTZpTPWI2t/JCYY8fd8jzPdQTpnl95cPYqIHLZ1m5gq2ZRHzzsLWto/q8pwrnowg58YPQ/zbrA3Q970iOGP8OzS3OiRdltmD646Bim79OaI2ZQtR3vWmNOGddPDtXPkWQ8sf9SEZKZJXB9JAKSw7xd7teV7buurOcbrWaLmYtLuGVYcunPYTHNmTXz0gKbSI9wf1SGbaczZpTXrlhsfexg++N4LVgKn3R7ZpUftsinrOHwNMj45XEhvkGSX1kxttnpURsPNjtmlM9Qjpj8AJbu04cJsYNiNQMzAFEWbXVpYl4mjh4xj3y/2QvdtfXXN9RRDDyx/yPSoGtju9ckuLTyu4Bvmxsem1xIiTM9tfVaPOnzfcbtwxMouLTOpiuPg4ffh7/768WjZpbPQI8QfOj3cs0tbPq7AnP5tsimr1kAyjr/9h21eBgkJzJEsr3pg+8M/u/TUM0S2sD3xswElgG6amXcvl136lP5ZYagx6jXdtToHpj8APbv0ZvXdnKrnYj0+yWIkIw5wfibr4o+o2/zmzy3kIosxcbQeB2WXJg7KLg2UhRgouzQFBQUFBQUFBQUFBQUFBQUF1C279LtXSP8vvfWT+mYxJo6m46hPdul3r8hHFmPiaFiOuNmlb/0EcpHFmDganqMYE4AN9ZllMSaOpuEoxuwlWQZxEIfV+9+O9t5y+cyXyuUzXyrXex1EHM3HQdmliaOJsku/8ppdbf/4PzW/Gjl9HNaOv4iTxZg4WpZDn12aAUgqcA0G5JXFmDhanqOghUAACBGFOIhDn12ah9h94+U/CLF0znx4teMh+yzGxEEcoHvgz0Os/iC7xwjEQRzK7NKSIf2qKzcHVfJ/v33WaaohDuIQORLTndlVV24GeP0o9Cxrg32HLzoBsGOuumdzDYzrHSLjCAlMDlEPmT6qMjH0sGkfsUwjtYv2zRTfKIM7OqFnWRv0LGuzMih/DLx+NKjXMY5KNuWp8+tYpGWQOKqubaou/mfZ72LrIdYv06OmDDKHd1hw2GWX/t3noH/Dr2FwRycAAPRvGAMAkI4gAFBVznUUNsXMz0xzqOpgjaIrExK8Hv0bxip/83XsO3yx6v9kZbD1UNXB6xGTQ+woKn/oyuBkl54yqMyIvBgqI2M1Cju/THjGoSsDWNmlDQYUzRq70+r00JWJwaHzh6oMTnbpqYrYRapGENYwpqkoNGwuDtsYMj3Y9cqu1aZMqAZ8h5Q1vE0ZaJrs0pzg7CJVI4hoWMzGYedmdYs/25bBNCk/asrWqLoymCGa0bdMXjtM4mMQ1XqDN2usnis7n6nxYzDkocOI52VGkOnBl4kxmopG1C2FfNol8TGIar0hmjP29GLLUY+lB78WEzts7KUIf16dHrHbxHTzpJqJ42WX5qYyLHN4ZVNG4kDLLi3cUIaYotH1kA0iIZokmOuSkIYRt4ql69ZAaenzUTnWjr9YU2/hzj9Emf5CR65G1wPbH4lsB8vSOfMB4PKrravuUb95sK74npvc34BA9Su2rDhc9LBmaRE9MDkScZf1WoByac7ztaIAzrtc3/2PMTjAYtc56ZEPPRJTr5FtGqhXEAdxGDdOv9rxUBVM7I2xrE7g9iamI5sgJgcAAF+nyCbNLm2xTrSJdGSTMbt03vTI0h+Jboh/FR6qiBQKoLtw0zExOJjpVFNe1UctYHrnEDOYr2Grjv/6Z8UbJmXGmKz1yNofiQnm8g/Tv+d7nOkO0uWThpWLF87PczBhfIP/EFlHe2/ZplFEQZlBmeFc9WDHj5w+Dkvhs9CoesTwR3h2aW70kE1Z0scrwjEYOQBUF4fxjNJ2tGeNKRrWVg/XzpFnPbD8UROSmSZxGZpZdI5t1ZYf6xwIbhDTxaQjm6w4dOcIYeSPbXU9sP0hm2nM2aU165aDv3kGVvzRN6wETkc2OWfssxVOx+Er/vjkcCFdt6ZmpNFNbbZ6VEbDdS86fQlDlnrE9AdgvJkyXZgNDKY4GCYJ+faOyrpMMXrIODrHtsLazoG65nqKoQeWP2R6VA1s8Gfu35QiPq7gG+bgb56p/FuEGescsHrU4fuO24UjVnZpmUlVHGcPvQeX1g9Fyy6dhR4h/tDp4Z5d2vJxBeb0b5NNWbUGknEku1Z5GSQkMEeyvOqB7Q//7NJTzxDZwnbkG/+hBNBNM0ufmR7GS19/TfusMNQY9ZruWp0D0x+AnQtVHNZtei7W45MsRjLiAOdnsi7+iLrN79DMZbnIYkwcrcdB2aWJg7JLA2UhBsouTUFBQUFBQUFBQUFBQUFBQQH1elyhinom3iKO5uSoT3bpib35yGJMHA3LETe79Ow+yEUWY+JoeI5iTIDSxN5ssxgTR9NwFGP2kiyDOIjDPntwBot24mhODsouTRzNk116/YZVVpWNjo7W3tGVzsL5D4soO7CIo3U5tNv8GICsAudHEFNAPh9uIw7iKOggMABCRCEO4tBml+Yh3njjh/DGGz/EueNLr4NZ13xqncWYOIgDdA/8eYi77vpaZk8RiIM4lNmlZUP64QNvBlWyrGul01RDHMQhchRNd2YMomdllzMAO8bnQrDFwOYQ9ZDpoyoTQw+b9hHLNFK7FG1O0LOyCwZ3/wh6VnZZC8IfE3pB7NhKNuWp8+tYVGUwOMRrE3+2KYOth1i/TA9ZGUyOmGa1yy594SL0r/4qDO7+EQAA9K/+KgAA7HvzgLTH8uXEMqExc2Zb5fyqOlij6MqEBK8H/zdfx743DxjLYOuhqoPXIyaH2AlU/tCVwckuPWVQmRF5MVRGxmoUdn6Z8IxDVwawsksbDCiaNXan1emhKxODQ+cPVRmc7NJTFbGLVI0grGFMU1Fo2FwctjFkerDrVa1RTWVCNeA7pKzhbcpA02SX5gRnF6kaQUTDYjYOOzerW/zZtgymSflRU7ZG1ZXBDNGMvmXy2mESH4Po7jJ5E8foubLzmRo/BkMeOox4XmYEmR58mRijqWhE3VLIp10SH4Oo1huiOWNPL7Yc9Vh68GsxscPGXorw59XpEbtNTDdPqpk4XnZpbirDModXNmUkDrTs0sINZYgpGl0P2SASokmCuS4JaRhxq9iuHUPw+cVpVI7zHxZr6v3Od4ZRpr/QkavR9cD2RyLbwZKm1wHA5VdbugexLhWLr8nA8RVbVhwueriwtIIemBxFcZc128SKIajsHL77H2NwgMWuc9IjH3okpl6DBQOe+xOJgzgANBunZ13zaRVM7I2xrE7g9ia+f6QEMTkAAPg6RTbZDY3NOtEm3j9SMmaXzpseWfojUX/QqrcMcLYiUiiA7sLVxxSnBMTnYKZTTXn8Ry2A2znEDOZrWP74hQsXCjdMoMwYk7UeWfsjMcMAnP9wuvfzPc50BykuhU3ZpQGqRxGRgwnjG/yHyDrae8s2jSIK+vnF11UZzlUPZvBS6WyNURtJjxj+CM4uzY8esilLFuIxGDkAxIU8ID6jtB3tWWOKhrXVw7Vz5FkPLH+IIZtpEpehmbm/dPtcbfn0rZM1x/iE7mLeP1Ky4tCdI8Q008f66AFNpUe4P/RGtcourV237HkB4O6H7QQ+0uucsU8vXNGKw1f88cnhwq4dUBbr1E5tlnqwEWvXjiGnL2HIUo+Y/gCMN1PGC7OAYTcCUQNRFL1xqqfJmtFDwlG6fS6kb52sb66nCHpg+UOmR9BX+oiPSM5/KAzre16Y/rcAk7510upRh+87bheOWNmlpSZVcIycOw1rS5eiZZfOQo8Qf+j0cM4ubfu4AnP6t8mmrFwDSTheTRMvgwQF4kiWVz2w/eGdXZo9Q2QL26GhPWoAzTSzatXdVYtk3bPCYGPUabprdQ5MfwB2LtSaYd2i52I9PsliJCMOcH4m6+KPqNv8Cv/6Yi6yGBNH63FQdmnioOzSQFmIgbJLU1BQUFBQUFBQUFBQUFBQUEBonimwfFzxwMR26f+9PPuRuj2+II7m5KjLA/8HJrbnIosxcTQuR9Ts0i/PfgTy8ECYOBqfoxgTgA31WYlBHM3DUYzZS7IM4iAO6+zB3y5/UP52+YPMsxgTR+NzUHZp4mie7NKlib2WldX+bvTYOdjY/yDKDiziaF0O7TY/BiCrwDUYkNeH6Iij5TkKOggMgBBRiIM4tNmleYiO9st/MGLhgmvhpcEfWGcxJg7iAP23+U1DYPcatwU2cRCHIru0bEhf07UlqJLXDjzlNNUQB3GIHInpzmxN1xY4euYVuH7lIjjz5jtOAOyYNV21MK53iIwjJDA5RD1k+qjKxNDDpn3EMo3ULkX9CaYbZfXu78L1KxfB9SsXWRmUP+bomVeCeh3jYFmM2fl1LLIyWBz8tbG6+J9lv4uth1i/TA+xDDaHb9hwWG1K+eMLn8Lu1d+E1bu/CwAAu1d/EwBAOoIAQFU511HYFP87s1g5v6oO1ii6MiHB68H/zddx5s13jGWw9VDVwesRk0PsKCp/6MqgZJdmBpUZkRdDZWSsRmHnlwnPOHRlACm7tMmAolljd1qdHroyMTh0/lCVQdmUwipiF6kaQVjDmKai0LC5OGxjyPRg1yu7VpsyoRrwHVLW8DZloFmyS/OCs4tUjSCiYTEbh52b1S3+bFsG06T8qClbo+rKYIZoRt8yee0wiY9BVOsN3qyxeq7sfKbGj8GQhw4jnpcZQaYHXybGaCoaUbcU8mmXxMcgqvWGaM7Y04stRz2WHvxaTOywsZci/Hl1esRuE9PNk2omjpa0l5/KsMzhs1UMiwMru7R4QxliikbXQzaIhGiSYK5LQhpG3CqWzu6Dt4/tjcqxsf/BmnoLhQLK9Bc6cjW6Htj+SGQ7WBYuuBYALr8tWNMFyjcPthXfdP065zcgILxiy4rDRQ9bllbRA5ND+kX/Ys/FfJerep9cLpfLphEkBodkBCmQHvnTIzH1GtmmgXoFcRCHceP0S4M/qIKJvTGW1Qnc3sQlC/ogJgcAAF+nyCa7obFZJ9rEkgV9YMounTc9svSHMrv0xv4HK0KFAo0eO6e9cNMxMTiY6djvdB+14HcOMYP5GpY/XtxwnM7uU2aMyVqPrP2RmGDE3/M9znQH6fJJQ/HiZRy2dZuYWLJZm0YRBWUGZYZz1YMdP3rsHHQsvxYaVY8Y/gjOLs2PHrIpSxbiMRg5AFQXh/GM0na0Z40pGtZWD9fOkWc9sPxRy1M70yQuQzOLgY36aW/rS33BDWK6mCUL+qw4dOcIYeSPbXU9sP0hm2mM2aV165bTT56AOd+aZyXwkgV9zhn7bIXTcfiKPz45XEhn9zlNbbZ6+CyNstYjpj8A482U6cJsYDDFwTBJyLd3iOsycfSQcQxs3Asb+/vqmusphh5Y/pDpAZq3clbflCI+ruAb5vSTJyr/FmG2vtRn9ajD9x23C0es7NIyk6o4/mv0GPzs7UejZZfOQo8Qf+j0cM4ubfu4AnP6t8mmrFoDyTjuXfKcl0FCAnMky6se2P7wzi7Nhl+2sH3j0DklgG6auYtbGJcm9mqfFYYao17TXatzYPoDsHOhisO6Tc/FenySxUhGHOD8TNbFH2g9Rgyf/ZFY5wndpxnje0BbmQPTH01rVArIxRc217tdKbs0BWWXpqCgoKCgoKCgoKCgoKCgyDD+H/B9UgRuVk2sAAAAAElFTkSuQmCC", "cw": 34, "ch": 46, "poses": ["run", "jump", "hurt", "win", "scan"], "rows": ["chek", "point", "point_gold", "point_neon", "point_ninja", "point_ghost"], "legs": [{"top": "#137a6b", "foot": "#5a34d6"}, {"top": "#9c3f1c", "foot": "#c42fb0"}, {"top": "#9c6f1c", "foot": "#9aa0d0"}, {"top": "#7a1d73", "foot": "#1fb592"}, {"top": "#1a1a28", "foot": "#c4304a"}, {"top": "#8492b4", "foot": "#6c4bd6"}]};
-const W = 180, PX = 46;   // logical canvas width; Поинт's x
+// ---------- settings ----------
+const TG_LINK = "https://t.me/+y55ki4potvgwMGUy";            // ссылка-счётчик «Мини-игра» канала Чекпоинт
+const GAME_LINK = "https://t.me/checkpoint_run_bot/run";       // ссылка на саму игру (для «Позвать друга»)
+const LB_URL = "";                                              // адрес сервера рекордов (Cloudflare Worker); пусто — только личный рекорд
+const CODES = [{"h":"9c9045bfc434e1e787f0e5843858ebb28e34805230ee8d33f8e3fb46183251ef","from":"2026-11-30","to":"2026-12-08"},{"h":"71efe3422a47ac8ed907f6e1384e8ecdaf0cff10d42cc75289a9c7efcddc00be","from":"2026-12-07","to":"2026-12-15"},{"h":"9d33ff452588c04482ea1425e773668f70bfbfc0edeceaed800a5dc0dda1f7a5","from":"2026-12-14","to":"2026-12-22"},{"h":"76dca2d1cf10a4d72632a1b0bce9a3fdbc35c98c1c59ef2cf8308787457371ff","from":"2026-12-21","to":"2026-12-29"},{"h":"a3bde5689e8b56795ad8d8989740c4d43441575ba0f7c90ba4db7ea08b1dc1ef","from":"2026-12-28","to":"2027-01-05"},{"h":"b744730af325cf70c61a21dda64ea5a049c8ad981b9bc88aa67012e2ff66b86c","from":"2027-01-04","to":"2027-01-12"},{"h":"8b0688830ab776b537f33eb83e5a701e8100c6f8965304994f6764d7bae9a193","from":"2027-01-11","to":"2027-01-19"},{"h":"9e4c373e7f2b58f0f10acdeca010153ed3fd7481edf15a450293c2b31bd60819","from":"2027-01-18","to":"2027-01-26"}];                                               // хэши недельных кодов (см. promo/secret-codes.md)
+const ATLAS = {"png": "data:image/png;base64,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", "cw": 34, "ch": 46, "poses": ["run", "jump", "hurt", "win", "scan"], "rows": ["chek", "point", "point_gold", "point_neon", "point_ninja", "point_ghost", "point_agent"], "legs": [{"top": "#137a6b", "foot": "#5a34d6"}, {"top": "#9c3f1c", "foot": "#c42fb0"}, {"top": "#9c6f1c", "foot": "#9aa0d0"}, {"top": "#7a1d73", "foot": "#1fb592"}, {"top": "#1a1a28", "foot": "#c4304a"}, {"top": "#8492b4", "foot": "#6c4bd6"}, {"top": "#101018", "foot": "#c4901c"}]};
+const W = 180, PX = 46;   // logical canvas width; hero's x
 let H = 320, GROUND = 252;   // height follows the screen's proportions (fit), the ground sits 68 px above the bottom
 const C = { ink: "#0e0b1e", pink: "#ff4fd8", teal: "#3df2c4", yel: "#ffe14d", red: "#ff4d6a", lav: "#9d7bff", white: "#ffffff", orange: "#ff8a3d" };
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -100,14 +156,15 @@ const $ = (id) => document.getElementById(id);
 const img = new Image(); img.src = ATLAS.png;
 const tg = window.Telegram && window.Telegram.WebApp;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const jget = (k, d) => { try { const v = JSON.parse(store.get(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
 const rnd = (a, b) => a + Math.random() * (b - a);
+let S, state = "menu", last = 0;
 
-// ---------- Telegram Mini App: full screen on phones, no swipe-to-close while playing, haptics ----------
+// ---------- Telegram Mini App: full screen on phones, no swipe-to-close while playing, haptics, pause ----------
 const inTg = !!(tg && tg.initData);
 const tgAt = (v) => { try { return inTg && tg.isVersionAtLeast(v); } catch (e) { return false; } };
 const mobileTg = inTg && /android|ios/.test(tg.platform || "");
 const haptic = (kind, v) => { try { if (tgAt("6.1")) kind === "impact" ? tg.HapticFeedback.impactOccurred(v) : tg.HapticFeedback.notificationOccurred(v); else if (!inTg && v === "error" && navigator.vibrate) navigator.vibrate(60); } catch (e) {} };
-let S;   // game state
 // size the logical canvas to the stage so pixels stay square on any phone
 function fit() {
   const root = document.documentElement;
@@ -121,7 +178,7 @@ function fit() {
   const nh = Math.max(300, Math.min(430, Math.round(W * r.height / r.width)));
   if (nh !== H || cv.height !== nh) {
     const dy = nh - H; H = nh; GROUND = H - 68; cv.height = H; g.imageSmoothingEnabled = false;
-    if (S) { S.py += dy; for (const c of S.carts_) c.y += dy; for (const p of S.pows) p.y += dy; }   // keep a running game on the new ground
+    if (S) { S.py += dy; for (const c of S.carts_) c.y += dy; for (const p of S.pows) p.y += dy; for (const p of S.shots) p.y += dy; }
   }
 }
 if (inTg) {
@@ -131,6 +188,7 @@ if (inTg) {
   try { if (tgAt("7.7")) tg.disableVerticalSwipes(); } catch (e) {}
   try { if (mobileTg && tgAt("8.0")) { tg.requestFullscreen(); tg.lockOrientation(); } } catch (e) {}
   try { for (const ev of ["viewportChanged", "fullscreenChanged", "safeAreaChanged", "contentSafeAreaChanged"]) tg.onEvent(ev, fit); } catch (e) {}
+  try { tg.onEvent("deactivated", () => pauseGame()); } catch (e) {}
 }
 window.addEventListener("resize", fit);
 window.addEventListener("orientationchange", () => setTimeout(fit, 300));
@@ -162,12 +220,12 @@ function unlockAudio() {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     if (!tagAudio) { tagAudio = new Audio(silentWavUrl()); tagAudio.loop = true; tagAudio.setAttribute("playsinline", ""); tagAudio.preload = "auto"; }
     if (tagAudio.paused) tagAudio.play().catch(() => {});
-    if (state === "play" && !S.over) musicStart();
+    if (state === "play" && S && !S.over) musicStart();
   } catch (e) {}
 }
 for (const t of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(t, unlockAudio, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { if (ac && ac.state === "running") ac.suspend().catch(() => {}); if (tagAudio) tagAudio.pause(); }
+  if (document.hidden) { pauseGame(); if (ac && ac.state === "running") ac.suspend().catch(() => {}); if (tagAudio) tagAudio.pause(); }
 });
 function setSound(on) {
   soundOn = on; store.set("ckrun-sound", on ? "on" : "off");
@@ -184,17 +242,17 @@ function beep(f0, f1, dur, type = "square", vol = 0.08, delay = 0) {
   o.connect(v).connect(master || ac.destination); o.start(t); o.stop(t + dur + 0.02);
 }
 const SFX = {
-  jump: () => beep(330, 660, 0.12), jump2: () => beep(440, 880, 0.1),
+  jump: () => beep(330, 660, 0.12), jump2: () => beep(440, 880, 0.1), hover: () => beep(520, 560, 0.3, "sine", 0.08),
   good: () => { beep(880, 880, 0.07); beep(1320, 1320, 0.12, "square", 0.08, 0.07); },
   bad: () => beep(220, 80, 0.3, "sawtooth", 0.1), scan: () => beep(1200, 1600, 0.05, "sine", 0.04),
   flag: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.1, "square", 0.07, i * 0.08)),
   over: () => [392, 330, 262].forEach((f, i) => beep(f, f * 0.98, 0.18, "triangle", 0.1, i * 0.16)),
   pow: () => [660, 880, 1100, 1320].forEach((f, i) => beep(f, f * 1.02, 0.07, "square", 0.07, i * 0.05)),
-  shield: () => beep(300, 900, 0.25, "triangle", 0.1),
-  boing: () => beep(180, 720, 0.22, "sine", 0.14),
-  boom: () => beep(160, 40, 0.35, "sawtooth", 0.11),
+  shield: () => beep(300, 900, 0.25, "triangle", 0.1), boing: () => beep(180, 720, 0.22, "sine", 0.14),
+  boom: () => beep(160, 40, 0.35, "sawtooth", 0.11), shot: () => beep(700, 200, 0.15, "square", 0.07),
   world: () => [392, 523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.12, "triangle", 0.09, i * 0.07)),
   task: () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.09, "square", 0.08, i * 0.06)),
+  boss: () => [196, 185, 175, 165].forEach((f, i) => beep(f, f, 0.16, "sawtooth", 0.1, i * 0.14)),
 };
 
 // ---------- music: a tiny chiptune sequencer, one song per world, tempo follows the run speed ----------
@@ -204,6 +262,9 @@ const SONGS = [
   { prog: [50, 55, 57, 55], minor: [0, 0, 0, 0], lead: [0, 2, 3, 2, 1, 2, 3, 2], bpm: 140, wave: "square" },           // Гонки
   { prog: [48, 55, 53, 48], minor: [0, 0, 0, 0], lead: [3, -1, 2, -1, 1, -1, 0, -1], bpm: 104, wave: "sine" },         // Космос
   { prog: [53, 48, 50, 46], minor: [0, 0, 1, 0], lead: [0, 1, 2, 1, 3, 2, 1, 2], bpm: 124, wave: "triangle" },         // Фэнтези
+  { prog: [48, 53, 55, 48], minor: [0, 0, 0, 0], lead: [0, 1, 2, 3, 2, 1, 0, 1], bpm: 132, wave: "square" },           // Ретро
+  { prog: [50, 47, 43, 45], minor: [0, 1, 0, 0], lead: [2, -1, 3, -1, 1, -1, 0, -1], bpm: 100, wave: "sine" },         // Подводный
+  { prog: [45, 45, 48, 43], minor: [1, 1, 0, 0], lead: [0, 0, 2, 0, 3, 0, 2, 1], bpm: 136, wave: "sawtooth" },         // Киберпанк
 ];
 let mus = null, noiseBuf = null;
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -220,8 +281,8 @@ function musicStop() {
   try { gg.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => gg.disconnect(), 500); } catch (e) {}
 }
 function musicTick() {
-  if (!mus || !ac || ac.state !== "running" || !S) return;
-  const song = SONGS[worldOf(S.x)], sp = 60 / (song.bpm + Math.min(40, (S.speed - 72) * 0.35)) / 4;
+  if (!mus || !ac || ac.state !== "running" || !S || state !== "play") return;
+  const song = SONGS[worldOf(S.x)], sp = 60 / (song.bpm + Math.min(40, (S.speed - 72) * 0.35) + (S.boss ? 12 : 0)) / 4;
   if (mus.nextT < ac.currentTime) mus.nextT = ac.currentTime + 0.05;   // after a pause, don't flush a backlog of notes
   while (mus.nextT < ac.currentTime + 0.15) { playStep(song, mus.step, mus.nextT, sp); mus.nextT += sp; mus.step = (mus.step + 1) % 64; }
 }
@@ -240,51 +301,62 @@ function hat(t, vol) {
 function playStep(song, st, t, sp) {
   const bar = Math.floor(st / 16) % song.prog.length, s16 = st % 16, root = song.prog[bar];
   const chord = [0, song.minor[bar] ? 3 : 4, 7, 12];
-  if (s16 % 4 === 0) tone(hz(root - 12 + (s16 === 8 ? 7 : 0)), t, sp * 3, "triangle", 0.22);          // bass
-  if (s16 % 2 === 0) { const i = song.lead[(s16 / 2) % song.lead.length]; if (i >= 0) tone(hz(root + 12 + chord[i]), t, sp * 1.6, song.wave, 0.055); }
-  if (s16 % 4 === 2) hat(t, 0.05);
+  if (s16 % 4 === 0) tone(hz(root - 12 + (s16 === 8 ? 7 : 0)), t, sp * 3, "triangle", 0.22);
+  if (s16 % 2 === 0) { const i = song.lead[(s16 / 2) % song.lead.length]; if (i >= 0) tone(hz(root + 12 + chord[i]), t, sp * 1.6, song.wave, song.wave === "sawtooth" ? 0.035 : 0.055); }
+  if (s16 % 4 === 2 || (S && S.boss && s16 % 2 === 1)) hat(t, 0.05);
 }
 
-// ---------- worlds: every 500 m a new game genre with its own look and hazard ----------
+// ---------- worlds: every 500 m a new game genre with its own look and hazard; a boss guards the last 70 m ----------
 const WORLDS = [
   { name: "НЕОН", haz: "spike", pal: { bands: ["#1b1446", "#211760", "#2a1d6b", "#31217a", "#3a2699"], w1: "#ff4fd8", w2: "#9d7bff", fill: "#1f1650", stars: "#8e7bd6", top: "#3df2c4", topD: "#1fb592", grass: "#7dffd9", stone: "#2d2458", stoneD: "#1c1640" } },
   { name: "ХОРРОР", haz: "ghost", pal: { bands: ["#0b120f", "#101a15", "#15221b", "#1a2a21", "#203328"], w1: "#3d5a44", w2: "#6b8f71", fill: "#142019", stars: "#5d7a63", top: "#8fbf6a", topD: "#4f7a3a", grass: "#b5e08a", stone: "#2a2f2a", stoneD: "#161a16" } },
   { name: "ГОНКИ", haz: "cone", pal: { bands: ["#2a0f3a", "#5a1846", "#9c2f4a", "#e0603a", "#ffa040"], w1: "#5a1846", w2: "#3a1446", fill: "#2a0f30", stars: "#ffd27a", top: "#ffe14d", topD: "#c4a020", grass: "#ffe14d", stone: "#33333f", stoneD: "#22222b" } },
   { name: "КОСМОС", haz: "meteor", pal: { bands: ["#05040c", "#090818", "#0d0c22", "#12102e", "#18153a"], w1: "#2a2550", w2: "#3a3570", fill: "#100e24", stars: "#c8d4ff", top: "#8fd6ff", topD: "#4a8ab8", grass: "#c8ecff", stone: "#3b4256", stoneD: "#262b3a" } },
   { name: "ФЭНТЕЗИ", haz: "thorn", pal: { bands: ["#0f2a3a", "#14405a", "#1b5a6e", "#2b7a7a", "#3f9a7e"], w1: "#2f6b4f", w2: "#1f4a38", fill: "#173a2c", stars: "#d8ffe8", top: "#7be06a", topD: "#3f9a3a", grass: "#b8ff9a", stone: "#5a3a2a", stoneD: "#3a2418" } },
+  { name: "РЕТРО", haz: "block", pal: { bands: ["#9bbc0f", "#8bac0f", "#7a9c10", "#6a8c12", "#5a7c14"], w1: "#306230", w2: "#0f380f", fill: "#0f380f", stars: "#e0f8a0", top: "#0f380f", topD: "#0a280a", grass: "#306230", stone: "#306230", stoneD: "#0f380f" } },
+  { name: "ПОД ВОДОЙ", haz: "jelly", pal: { bands: ["#031a33", "#06284a", "#0a3a63", "#0f4f7a", "#166a94"], w1: "#0b3d5c", w2: "#082c44", fill: "#062236", stars: "#7fd4ff", top: "#e8d8a0", topD: "#b8a070", grass: "#f8ecc0", stone: "#a08a5a", stoneD: "#6a5a3a" } },
+  { name: "КИБЕРПАНК", haz: "laser", pal: { bands: ["#0a0614", "#140a24", "#1e0e36", "#2a1248", "#36165a"], w1: "#1a1030", w2: "#120a22", fill: "#0e0818", stars: "#ff4fd8", top: "#00e5ff", topD: "#0088aa", grass: "#7ff8ff", stone: "#1c1a2e", stoneD: "#100e1c" } },
 ];
 const worldIdx = (wx) => Math.floor(Math.max(0, wx) / 5000);   // 500 m = 5000 px
 const worldOf = (wx) => worldIdx(wx) % WORLDS.length;
+const bossZone = (wx) => (Math.max(0, wx) % 5000) >= 4300;      // last 70 m of every world
 
 // ---------- power-ups ----------
 const POWS = {
-  shield: { label: "ЩИТ", col: "#3df2c4", time: 20 },
-  magnet: { label: "МАГНИТ", col: "#ff4d6a", time: 8 },
-  x2: { label: "x2", col: "#ffe14d", time: 10 },
-  radar: { label: "РАДАР", col: "#9d7bff", time: 10 },
-  heart: { label: "♥", col: "#ff4fd8", time: 0 },
+  shield: { label: "ЩИТ", col: "#3df2c4", time: 20 }, magnet: { label: "МАГНИТ", col: "#ff4d6a", time: 8 },
+  x2: { label: "x2", col: "#ffe14d", time: 10 }, radar: { label: "РАДАР", col: "#9d7bff", time: 10 }, heart: { label: "♥", col: "#ff4fd8", time: 0 },
 };
 
-// ---------- daily tasks & skins ----------
+// ---------- heroes & skins ----------
+const HEROES = [
+  { id: "point", name: "Поинт", info: "Двойной прыжок: тапни ещё раз в воздухе." },
+  { id: "chek", name: "Чек", info: "Парение: второй тап в воздухе — Чек зависает и медленно планирует." },
+];
 const SKINS = [
   { name: "Классика", row: 1, cost: 0 }, { name: "Золото", row: 2, cost: 3 }, { name: "Неон", row: 3, cost: 6 },
-  { name: "Ниндзя", row: 4, cost: 10 }, { name: "Призрак", row: 5, cost: 15 },
+  { name: "Ниндзя", row: 4, cost: 10 }, { name: "Призрак", row: 5, cost: 15 }, { name: "Агент", row: 6, secret: true },
 ];
+let stars = +store.get("ckrun-stars") || 0;
+const addStars = (n) => { stars += n; store.set("ckrun-stars", String(stars)); };
+const skinOpen = (i) => (SKINS[i].secret ? store.get("ckrun-agent") === "1" : stars >= SKINS[i].cost);
+let skin = Math.min(SKINS.length - 1, +store.get("ckrun-skin") || 0), viewSkin = skin;
+if (!skinOpen(skin)) skin = 0;
+let hero = store.get("ckrun-hero") === "chek" ? 1 : 0;
+
+// ---------- daily tasks ----------
 const TASKS = {
   carts: { per: "run", ns: [10, 15, 25], text: (n) => `Поймай ${n} ✔ за один забег`, val: (r) => r.carts },
   dist: { per: "run", ns: [300, 500, 800], text: (n) => `Пробеги ${n} м за один забег`, val: (r) => r.meters },
   flags: { per: "run", ns: [2, 3, 4], text: (n) => `Пройди ${n} чекпоинта за забег`, val: (r) => r.flags },
   world: { per: "run", ns: [1, 2, 3], text: (n) => `Доберись до мира «${WORLDS[n].name}»`, val: (r) => r.world },
+  boss: { per: "run", ns: [1], text: () => "Победи босса", val: (r) => r.bosses },
   pows: { per: "day", ns: [2, 3, 5], text: (n) => `Собери ${n} бонуса за день`, val: (r) => r.pows },
   total: { per: "day", ns: [30, 50, 80], text: (n) => `Поймай ${n} ✔ за день`, val: (r) => r.carts },
 };
-let stars = +store.get("ckrun-stars") || 0;
-let skin = Math.min(SKINS.length - 1, +store.get("ckrun-skin") || 0), viewSkin = skin;
-if (SKINS[skin].cost > stars) skin = 0;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 function loadDaily() {
-  let d = null; try { d = JSON.parse(store.get("ckrun-daily") || "null"); } catch (e) {}
-  if (d && d.date === today() && Array.isArray(d.list)) return d;
+  const d = jget("ckrun-daily", null);
+  if (d && d.date === today() && Array.isArray(d.list) && d.list.every((t) => TASKS[t.id])) return d;
   // the same three tasks for everyone on a given day (seeded by the date)
   let h = 2166136261; for (const ch of today()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000;
@@ -295,76 +367,73 @@ function loadDaily() {
 let daily = loadDaily();
 const saveDaily = () => store.set("ckrun-daily", JSON.stringify(daily));
 saveDaily();
+
+// ---------- achievements (each gives a ⭐) ----------
+const ACH = [
+  { id: "first", name: "Первый забег", sub: "Сыграй один раз", test: (r) => r.done },
+  { id: "km1", name: "Километр", sub: "Пробеги 1000 м за забег", test: (r) => r.meters >= 1000 },
+  { id: "km2", name: "Марафонец", sub: "Пробеги 2000 м за забег", test: (r) => r.meters >= 2000 },
+  { id: "carts50", name: "Охотник за халявой", sub: "Поймай 50 ✔ за забег", test: (r) => r.carts >= 50 },
+  { id: "clean", name: "Без подвоха", sub: "Пробеги 300 м подряд без урона", test: (r) => r.clean >= 300 },
+  { id: "boss1", name: "Победитель боссов", sub: "Победи босса", test: (r) => r.bosses >= 1 },
+  { id: "boss3", name: "Гроза подвохов", sub: "Победи 3 боссов за забег", test: (r) => r.bosses >= 3 },
+  { id: "pows10", name: "Коллекционер", sub: "Собери 10 бонусов за забег", test: (r) => r.pows >= 10 },
+  { id: "shroom5", name: "Батутист", sub: "5 прыжков с грибов за забег", test: (r) => r.shrooms >= 5 },
+  { id: "chek500", name: "Чек в деле", sub: "Пробеги 500 м за Чека", test: (r) => r.hero === 1 && r.meters >= 500 },
+  { id: "worlds", name: "Путешественник", sub: "Побывай во всех 8 мирах", test: () => seenWorlds.length >= WORLDS.length },
+  { id: "agent", name: "Тайный агент", sub: "Введи секретный код из канала", test: () => store.get("ckrun-agent") === "1" },
+];
+let achDone = jget("ckrun-ach", []), seenWorlds = jget("ckrun-worlds", [0]);
+function checkAch(r, quiet) {
+  for (const a of ACH) if (!achDone.includes(a.id) && a.test(r || {})) {
+    achDone.push(a.id); addStars(1); store.set("ckrun-ach", JSON.stringify(achDone));
+    if (!quiet) { toast("🎖 " + a.name + " · +1 ⭐"); SFX.task(); haptic("note", "success"); }
+  }
+}
 function checkTasks(final) {
   if (!S || !S.run) return;
   if (daily.date !== today()) { daily = loadDaily(); saveDaily(); S.dayBase = daily.list.map((t) => t.prog); }
   daily.list.forEach((t, i) => {
     const T = TASKS[t.id]; if (!T) return;
     const v = T.val(S.run);
-    const prog = T.per === "run" ? Math.max(t.prog, v) : S.dayBase[i] + v;
-    if (prog !== t.prog) { t.prog = prog; }
-    if (!t.done && t.prog >= t.n) {
-      t.done = true; stars++; store.set("ckrun-stars", String(stars));
-      if (!final) { toast("ЗАДАНИЕ ✔ +1 ⭐"); SFX.task(); haptic("note", "success"); }
-    }
+    t.prog = T.per === "run" ? Math.max(t.prog, v) : S.dayBase[i] + v;
+    if (!t.done && t.prog >= t.n) { t.done = true; addStars(1); if (!final) { toast("ЗАДАНИЕ ✔ +1 ⭐"); SFX.task(); haptic("note", "success"); } }
   });
   saveDaily();
-}
-function renderTasks() {
-  const ul = $("taskList"); ul.replaceChildren();
-  for (const t of daily.list) {
-    const li = document.createElement("li"); if (t.done) li.className = "done";
-    const a = document.createElement("span"); a.textContent = (t.done ? "✔ " : "") + TASKS[t.id].text(t.n);
-    const b = document.createElement("span"); b.textContent = t.done ? "+1 ⭐" : Math.min(t.prog, t.n) + " / " + t.n;
-    li.append(a, b); ul.append(li);
-  }
-  $("starsN").textContent = stars; $("starsMenu").textContent = stars;
-  const s = SKINS[viewSkin], open = stars >= s.cost;
-  $("skinName").replaceChildren();
-  const nm = document.createElement("span"); nm.textContent = s.name + (viewSkin === skin ? " · выбран" : "");
-  $("skinName").append(nm);
-  if (!open) { const l = document.createElement("span"); l.className = "lock"; l.textContent = ` · 🔒 нужно ${s.cost} ⭐`; $("skinName").append(l); }
-  const pc = $("skinCv").getContext("2d"); pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 34, 46);
-  if (img.complete && ATLAS.cw) { pc.globalAlpha = open ? 1 : 0.35; pc.drawImage(img, 3 * ATLAS.cw, s.row * ATLAS.ch, ATLAS.cw, ATLAS.ch, 0, 0, 34, 46); pc.globalAlpha = 1; }
-}
-function pickSkin(d) {
-  viewSkin = (viewSkin + d + SKINS.length) % SKINS.length;
-  if (stars >= SKINS[viewSkin].cost) { skin = viewSkin; store.set("ckrun-skin", String(skin)); }
-  renderTasks();
+  checkAch(S.run, final);
 }
 
 // ---------- world generation ----------
 function reset() {
   S = { t: 0, x: 0, speed: 72, score: 0, hearts: 3, carts: 0, flags: 0, nextFlag: 150,
-        py: GROUND, vy: 0, jumps: 0, onGround: true, hurt: 0, inv: 0, win: 0, flash: 0, shake: 0,
-        segs: [{ x0: -200, x1: 260 }], spikes: [], carts_: [], pows: [], ghosts: [], shrooms: [], meteors: [], fx: [], flagsW: [],
-        genX: 260, nextPow: 1400, meteorT: 2, over: false, scanT: 0, worldN: 0,
-        shield: 0, magnet: 0, x2: 0, radar: 0,
-        run: { carts: 0, meters: 0, flags: 0, world: 0, pows: 0 }, dayBase: daily.list.map((t) => t.prog) };
+        py: GROUND, vy: 0, jumps: 0, onGround: true, hurt: 0, inv: 0, win: 0, flash: 0, shake: 0, hover: 0,
+        segs: [{ x0: -200, x1: 260 }], spikes: [], carts_: [], pows: [], ghosts: [], shrooms: [], meteors: [], lasers: [], shots: [], fx: [], flagsW: [],
+        genX: 260, nextPow: 1400, meteorT: 2, over: false, scanT: 0, worldN: 0, boss: null, cleanFrom: 0,
+        shield: 0, magnet: 0, x2: 0, radar: 0, tut: 0,
+        run: { carts: 0, meters: 0, flags: 0, world: 0, pows: 0, bosses: 0, shrooms: 0, clean: 0, hero, done: false }, dayBase: daily.list.map((t) => t.prog) };
 }
 function generate() {
   while (S.genX < S.x + W + 200) {
-    const hard = Math.min(1, S.x / 4000), w = WORLDS[worldOf(S.genX)];
-    const gap = Math.random() < 0.35 + 0.25 * hard ? rnd(22, 30 + 22 * hard) : 0;
+    const hard = Math.min(1, S.x / 4000), w = WORLDS[worldOf(S.genX)], calm = bossZone(S.genX) || bossZone(S.genX + 250);
+    const gap = !calm && Math.random() < 0.35 + 0.25 * hard ? rnd(22, 30 + 22 * hard) : 0;
     const x0 = S.genX + gap, len = rnd(120, 230) * (1 - 0.2 * hard);
     S.segs.push({ x0, x1: x0 + len });
-    // one hazard per long segment, far enough from a gap to land first
-    if (len > 140 && Math.random() < 0.3 + 0.4 * hard) {
+    // one hazard per long segment, far enough from a gap to land first (none while a boss is on screen)
+    if (!calm && len > 140 && Math.random() < 0.3 + 0.4 * hard) {
       const hx = x0 + rnd(92, len - 40);
-      if (w.haz === "ghost") S.ghosts.push({ x: hx, ph: rnd(0, 6.28) });
+      if (w.haz === "ghost" || w.haz === "jelly") S.ghosts.push({ x: hx, ph: rnd(0, 6.28), kind: w.haz });
+      else if (w.haz === "laser") S.lasers.push({ x: hx, ph: rnd(0, 2) });
       else if (w.haz !== "meteor") S.spikes.push({ x: hx, kind: w.haz });
     }
-    // fantasy: a mushroom near the end of a segment throws you high over the next gap
-    if (w.haz === "thorn" && Math.random() < 0.45) S.shrooms.push({ x: x0 + len - 22 });
+    if (w.haz === "thorn" && !calm && Math.random() < 0.45) S.shrooms.push({ x: x0 + len - 22 });   // mushroom throws you over the next gap
     // a ✖ is either low (jump over it) or high (run under it); ✔ come singly or in an arc a jump collects
     const cx = x0 + rnd(20, Math.max(25, len - 30));
-    if (Math.random() < 0.32 + 0.16 * hard) S.carts_.push({ x: x0 + rnd(75, Math.max(80, len - 30)), y: Math.random() < 0.55 ? GROUND - 13 : GROUND - 66, good: false, seen: false, got: false, t: 0 });
+    if (!calm && Math.random() < 0.32 + 0.16 * hard) S.carts_.push({ x: x0 + rnd(75, Math.max(80, len - 30)), y: Math.random() < 0.55 ? GROUND - 13 : GROUND - 66, good: false, seen: false, got: false, t: 0 });
     else {
       const n = Math.random() < 0.45 ? 1 : Math.random() < 0.6 ? 2 : 3;
       for (let i = 0; i < n; i++) S.carts_.push({ x: cx + i * 22, y: GROUND - 20 - (n > 1 ? Math.sin((i / (n - 1)) * Math.PI) * 26 : rnd(0, 30)), good: true, seen: false, got: false, t: 0 });
     }
-    // a power-up every 150–240 m, low enough to grab while running
-    if (S.genX > S.nextPow && len > 120) {
+    if (S.genX > S.nextPow && len > 120 && !calm) {   // a power-up every 150–240 m
       const kinds = ["shield", "magnet", "x2", "radar"]; if (S.hearts < 3) kinds.push("heart", "heart");
       S.pows.push({ x: x0 + len * 0.5, y: GROUND - 24, kind: kinds[Math.floor(Math.random() * kinds.length)], got: false });
       S.nextPow = S.genX + rnd(1500, 2400);
@@ -375,29 +444,41 @@ function generate() {
   S.segs = S.segs.filter((s) => s.x1 > cut); S.spikes = S.spikes.filter((s) => s.x > cut);
   S.carts_ = S.carts_.filter((c) => c.x > cut && !(c.got && c.t > 0.5)); S.flagsW = S.flagsW.filter((f) => f.x > cut - 40);
   S.pows = S.pows.filter((p) => p.x > cut && !p.got); S.ghosts = S.ghosts.filter((q) => q.x > cut); S.shrooms = S.shrooms.filter((q) => q.x > cut);
+  S.lasers = S.lasers.filter((q) => q.x > cut); S.shots = S.shots.filter((p) => p.x > cut && !p.dead);
 }
 const groundAt = (wx) => S.segs.some((s) => wx >= s.x0 && wx <= s.x1);
 
 // ---------- input ----------
 function jump() {
   if (S.over || S.hurt > 0.25) return;
-  if (S.onGround) { S.vy = -285; S.onGround = false; S.jumps = 1; SFX.jump(); puff(PX, S.py, 5); }
-  else if (S.jumps < 2) { S.vy = -250; S.jumps = 2; SFX.jump2(); puff(PX, S.py - 10, 4); }
+  if (S.tut === 1) { S.tut = 2; hint("✖ — подвох: перепрыгни. ✔ — лови!", 2.6); }
+  if (S.onGround) { S.vy = -285; S.onGround = false; S.jumps = 1; SFX.jump(); puff(PX, S.py, 5); if (S.tut === 2 && !S.tutAir) { S.tutAir = 1; setTimeout(() => { if (S && S.tut && !S.over) hint(hero ? "В воздухе тапни ещё раз — Чек зависнет" : "В воздухе тапни ещё раз — двойной прыжок", 2.4); }, 900); } }
+  else if (S.jumps < 2) {
+    S.jumps = 2;
+    if (hero === 1) { S.hover = 0.8; S.vy = Math.min(S.vy, 20); SFX.hover(); puff(PX, S.py - 6, 4); }   // Чек: hover
+    else { S.vy = -250; SFX.jump2(); puff(PX, S.py - 10, 4); }
+  }
 }
 function press(e) { if (state !== "play") return; if (e) e.preventDefault(); jump(); }
 cv.addEventListener("pointerdown", press);
-window.addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { if (state === "play") press(e); else if (e.code === "Space" && state === "menu") { e.preventDefault(); start(); } } });
+window.addEventListener("keydown", (e) => {
+  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { if (state === "play") press(e); else if (e.code === "Space" && state === "menu") { e.preventDefault(); start(); } }
+  if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
+});
 
-// ---------- effects ----------
+// ---------- effects & messages ----------
 function puff(x, y, n) { for (let i = 0; i < n; i++) S.fx.push({ x: x + rnd(-4, 4), y: y - rnd(0, 3), vx: rnd(-30, -5), vy: rnd(-25, -5), life: rnd(0.25, 0.45), t: 0, c: "#cdbff5" }); }
 function burst(x, y, cols, n = 14) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(30, 90); S.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.3, 0.6), t: 0, c: cols[i % cols.length] }); } }
-let toastT = 0;
-function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("on"); toastT = 1.3; }
-function clearToast() { toastT = 0; $("toast").classList.remove("on"); }
+let toastT = 0, hintT = 0;
+function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("on"); toastT = 1.4; }
+function clearToast() { toastT = 0; $("toast").classList.remove("on"); hintT = 0; $("hint").hidden = true; }
+function hint(s, sec) { $("hint").textContent = s; $("hint").hidden = false; hintT = sec; }
 
 // ---------- update ----------
 function hit(kind) {
   if (S.inv > 0) return;
+  S.cleanFrom = S.x;
   if (S.shield > 0) {   // Чек's shield takes the hit
     S.shield = 0; S.inv = 1.0; SFX.shield(); haptic("impact", "medium"); burst(PX, S.py - 20, [C.teal, C.white, "#9dffe6"], 18); toast("ЩИТ СПАС!");
   } else {
@@ -416,32 +497,55 @@ function takePow(p) {
   S[p.kind] = POWS[p.kind].time;
   toast({ shield: "ЩИТ ЧЕКА!", magnet: "МАГНИТ ХАЛЯВЫ!", x2: "ОЧКИ x2!", radar: "ЧЕК-РАДАР!" }[p.kind]);
 }
+function updateBoss(dt, wx) {
+  const inZone = bossZone(wx);
+  if (inZone && !S.boss) { S.boss = { t: 0, next: 1.4, tele: 0, kind: "low", wi: worldOf(wx) }; SFX.boss(); toast("БОСС: МЕГА-ПОДВОХ!"); haptic("note", "warning"); }
+  if (!S.boss) return;
+  const B = S.boss; B.t += dt;
+  if (!inZone) {   // survived to the world's end
+    S.boss = null; S.run.bosses++; const pts = S.x2 > 0 ? 200 : 100; S.score += pts;
+    burst(150, GROUND - 60, [C.orange, C.yel, C.red, C.white, C.teal], 40); SFX.boom(); S.shake = 0.35; haptic("note", "success");
+    toast("БОСС ПОБЕЖДЁН! +" + pts); S.shots.forEach((p) => (p.dead = true)); return;
+  }
+  // telegraph 0.55 s (flash + arrow), then fire low (jump!) or high (stay down!)
+  if (B.tele > 0) { B.tele -= dt; if (B.tele <= 0) { SFX.shot(); S.shots.push({ x: S.x + 150, y: B.kind === "low" ? GROUND - 7 : GROUND - 46, kind: B.kind }); B.next = rnd(1.0, 1.5) - Math.min(0.3, B.wi * 0.04); } }
+  else { B.next -= dt; if (B.next <= 0) { B.tele = 0.55; B.kind = Math.random() < 0.55 ? "low" : "high"; } }
+}
 function update(dt) {
   S.t += dt;
   if (S.over) { S.fx.forEach((p) => { p.t += dt; }); return; }
+  if (hintT > 0) { hintT -= dt; if (hintT <= 0) $("hint").hidden = true; }
+  if (S.tut === 1) { draw(); return; }   // tutorial: wait for the first tap
   S.speed = Math.min(175, 72 + S.t * 1.6);
   S.x += S.speed * dt * (S.hurt > 0.3 ? 0.5 : 1);
   S.hurt = Math.max(0, S.hurt - dt); S.inv = Math.max(0, S.inv - dt); S.win = Math.max(0, S.win - dt);
-  S.flash = Math.max(0, S.flash - dt); S.shake = Math.max(0, S.shake - dt);
+  S.flash = Math.max(0, S.flash - dt); S.shake = Math.max(0, S.shake - dt); S.hover = Math.max(0, S.hover - dt);
   for (const k of ["shield", "magnet", "x2", "radar"]) S[k] = Math.max(0, S[k] - dt);
   generate();
-  // physics
-  S.vy += 900 * dt; S.py += S.vy * dt;
-  const wx = S.x + PX, solid = groundAt(wx - 5) || groundAt(wx + 5);
-  if (solid && S.py >= GROUND && S.py - S.vy * dt <= GROUND + 2) { if (!S.onGround) puff(PX, GROUND, 3); S.py = GROUND; S.vy = 0; S.onGround = true; S.jumps = 0; }
+  // physics (water is floaty; Чек's hover nearly cancels gravity)
+  const wx = S.x + PX, wi = worldOf(wx);
+  const grav = S.hover > 0 ? 90 : wi === 6 ? 640 : 900;
+  S.vy += grav * dt; if (S.hover > 0) S.vy = Math.min(S.vy, 40);
+  S.py += S.vy * dt;
+  const solid = groundAt(wx - 5) || groundAt(wx + 5);
+  if (solid && S.py >= GROUND && S.py - S.vy * dt <= GROUND + 2) { if (!S.onGround) puff(PX, GROUND, 3); S.py = GROUND; S.vy = 0; S.onGround = true; S.jumps = 0; S.hover = 0; }
   else if (!solid || S.py < GROUND) S.onGround = false;
   if (S.py > H + 30) hit("fall");
   // hazards
-  for (const sp of S.spikes) if (Math.abs(sp.x - wx) < (sp.kind === "cone" ? 8 : 11) && S.py > GROUND - (sp.kind === "cone" ? 13 : 9)) hit("spike");
+  for (const sp of S.spikes) {
+    const half = sp.kind === "cone" ? 8 : sp.kind === "block" ? 9 : 11, tall = sp.kind === "cone" ? 13 : sp.kind === "block" ? 15 : 9;
+    if (Math.abs(sp.x - wx) < half && S.py > GROUND - tall) hit("spike");
+  }
   for (const q of S.ghosts) {
-    q.x -= 14 * dt;   // ghosts drift toward you
-    const gy = GROUND - 34 + Math.sin(S.t * 2.2 + q.ph) * 24;
+    if (q.kind === "ghost") q.x -= 14 * dt;   // ghosts drift toward you; jellyfish bob in place, faster
+    const gy = q.kind === "jelly" ? GROUND - 34 + Math.sin(S.t * 3.1 + q.ph) * 22 : GROUND - 34 + Math.sin(S.t * 2.2 + q.ph) * 24;
     if (Math.abs(q.x - wx) < 11 && Math.abs(gy - (S.py - 18)) < 20) hit("ghost");
   }
-  for (const m of S.shrooms) if (S.vy > 0 && Math.abs(m.x - wx) < 10 && S.py >= GROUND - 12 && S.py <= GROUND + 4) { S.vy = -410; S.py = GROUND - 12; S.onGround = false; S.jumps = 1; SFX.boing(); haptic("impact", "light"); puff(PX, GROUND - 10, 6); }
-  if (WORLDS[worldOf(wx)].haz === "meteor" || S.meteors.length) {
+  for (const l of S.lasers) if (((S.t + l.ph) % 2) < 1.2 && Math.abs(l.x - wx) < 9 && S.py > GROUND - 12) hit("laser");
+  for (const m of S.shrooms) if (S.vy > 0 && Math.abs(m.x - wx) < 10 && S.py >= GROUND - 12 && S.py <= GROUND + 4) { S.vy = -410; S.py = GROUND - 12; S.onGround = false; S.jumps = 1; S.hover = 0; S.run.shrooms++; SFX.boing(); haptic("impact", "light"); puff(PX, GROUND - 10, 6); }
+  if (WORLDS[wi].haz === "meteor" || S.meteors.length) {
     S.meteorT -= dt;
-    if (S.meteorT <= 0 && WORLDS[worldOf(wx)].haz === "meteor") {
+    if (S.meteorT <= 0 && WORLDS[wi].haz === "meteor" && !bossZone(wx)) {
       const tx = wx + S.speed * 1.3 + rnd(0, 50);
       if (groundAt(tx)) S.meteors.push({ tx, t: 0, dur: 1.3 });
       S.meteorT = rnd(1.8, 3.0);
@@ -455,7 +559,9 @@ function update(dt) {
     }
     S.meteors = S.meteors.filter((m) => !m.done);
   }
-  // cartridges: Чек scans them as they come close, Поинт grabs what he touches; the magnet pulls ✔ in
+  updateBoss(dt, wx);
+  for (const p of S.shots) { p.x -= 110 * dt; if (!p.dead && Math.abs(p.x - wx) < 9 && Math.abs(p.y - (S.py - 18)) < 15) { p.dead = true; hit("boss"); } }
+  // cartridges: Чек scans them as they come close, the hero grabs what he touches; the magnet pulls ✔ in
   const scanAt = S.radar > 0 ? 240 : 60 + S.speed * 0.8;
   for (const c of S.carts_) {
     if (c.got) { c.t += dt; continue; }
@@ -478,8 +584,12 @@ function update(dt) {
     toast(heal ? "ЧЕКПОИНТ! +25 ♥" : "ЧЕКПОИНТ! +25"); burst(f.x - S.x, GROUND - 40, [C.yel, C.pink, C.teal, C.white], 22);
   }
   const wn = worldIdx(wx);
-  if (wn !== S.worldN) { S.worldN = wn; S.run.world = Math.max(S.run.world, wn); S.flash = 0.45; SFX.world(); toast(`МИР ${wn + 1}: ${WORLDS[wn % WORLDS.length].name}`); }
-  S.run.meters = meters;
+  if (wn !== S.worldN) {
+    S.worldN = wn; S.run.world = Math.max(S.run.world, wn); S.flash = 0.45; SFX.world();
+    setTimeout(() => { if (S && !S.over) toast(`МИР ${wn + 1}: ${WORLDS[wn % WORLDS.length].name}`); }, 1500);
+    if (!seenWorlds.includes(wn % WORLDS.length)) { seenWorlds.push(wn % WORLDS.length); store.set("ckrun-worlds", JSON.stringify(seenWorlds)); }
+  }
+  S.run.meters = meters; S.run.clean = Math.floor((S.x - S.cleanFrom) / 10);
   S.fx.forEach((p) => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; });
   S.fx = S.fx.filter((p) => p.t < p.life);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").classList.remove("on"); }
@@ -490,24 +600,41 @@ function update(dt) {
 // ---------- draw ----------
 function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function circle(cx, cy, r, c) { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); rect(cx - w, cy + y, w * 2, 1, c); } }
+const hash = (n) => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
 function sky(wi) {
   const P = WORLDS[wi].pal, bands = P.bands, bh = Math.ceil((GROUND - 10) / bands.length);
   for (let i = 0; i < bands.length; i++) rect(0, i * bh, W, i === bands.length - 1 ? H : bh, bands[i]);
   for (let i = 1; i < bands.length; i++) for (let x = 0; x < W; x += 2) rect(x + (i % 2), i * bh - 1, 1, 1, bands[i]);   // dithered seams
-  const nStars = wi === 3 ? 90 : wi === 2 ? 14 : 48;
-  for (let i = 0; i < nStars; i++) { const sx = ((i * 73 - S.x * (wi === 3 ? 0.08 : 0.05)) % W + W) % W, sy = (i * 37) % Math.max(60, GROUND - 60); rect(sx, sy, 1, 1, i % 5 === 0 ? C.yel : P.stars); }
-  // a landmark per world
-  if (wi === 1) { circle(140, 46, 14, "#e8f0d8"); circle(146, 42, 12, bands[0]); }                       // moon
+  const nStars = wi === 3 ? 90 : wi === 2 || wi === 5 ? 14 : 48;
+  for (let i = 0; i < nStars; i++) {
+    let sx = ((i * 73 - S.x * (wi === 3 ? 0.08 : 0.05)) % W + W) % W, sy = (i * 37) % Math.max(60, GROUND - 60);
+    if (wi === 6) sy = ((sy - S.t * (8 + (i % 5) * 4)) % (GROUND - 20) + (GROUND - 20)) % (GROUND - 20);   // rising bubbles
+    rect(sx, sy, 1, 1, i % 5 === 0 ? C.yel : P.stars);
+  }
+  if (wi === 1) { circle(140, 46, 14, "#e8f0d8"); circle(146, 42, 12, bands[0]); }   // moon
   if (wi === 2) { circle(90, GROUND - 70, 34, "#ffd27a"); for (let k = 0; k < 4; k++) rect(56, GROUND - 62 + k * 7, 68, 2, bands[3]); }   // striped sun
   if (wi === 3) { const px = 130 - (S.x * 0.02) % 260; circle(px, 60, 18, "#7b52ff"); circle(px - 5, 55, 8, "#9d7bff"); rect(px - 30, 60, 60, 2, "#ffe14d"); }   // planet
+  if (wi === 5) for (let k = 0; k < 3; k++) { const cx = ((k * 70 - S.x * 0.06) % 230 + 230) % 230 - 25, cy = 30 + k * 22; rect(cx, cy, 24, 6, "#e0f8a0"); rect(cx + 4, cy - 4, 14, 4, "#e0f8a0"); }   // block clouds
+  if (wi === 6) { g.globalAlpha = 0.12; for (let k = 0; k < 4; k++) { const rx = ((k * 55 - S.x * 0.03) % 220 + 220) % 220 - 20; for (let y = 0; y < GROUND; y += 2) rect(rx + y * 0.25, y, 8, 2, "#bfeaff"); } g.globalAlpha = 1; }   // light rays
   for (let layer = 0; layer < 2; layer++) {
     const k = layer ? 0.35 : 0.15, base = layer ? GROUND - 38 : GROUND - 66, amp = layer ? 16 : 22, col = layer ? P.w2 : P.w1;
+    if (wi === 7) {   // cyberpunk skyline with lit windows
+      for (let x = -14; x < W + 14; x++) {
+        const wx = x + S.x * k, b = Math.floor(wx / 16), bx = b * 16 - S.x * k, h = 30 + hash(b * 7 + layer * 1000) * (layer ? 50 : 80);
+        if (Math.floor(wx) % 16 !== 0) continue;
+        rect(bx, GROUND - h - (layer ? 0 : 20), 14, H, col);
+        for (let wy = GROUND - h - (layer ? 0 : 20) + 4; wy < GROUND - 6; wy += 6) for (let wxx = 2; wxx < 12; wxx += 4) if (hash(b * 131 + wy * 7 + wxx + layer) > 0.55) rect(bx + wxx, wy, 2, 2, layer ? "#ff4fd8" : "#00e5ff");
+      }
+      continue;
+    }
     for (let x = 0; x < W; x++) {
       const wx = x + S.x * k, y = base + Math.sin(wx / (layer ? 31 : 47)) * amp;
-      if (wi === 0) { rect(x, y, 1, 2, col); if (layer) rect(x, y + 2, 1, H, P.fill); }                      // neon lines
-      else rect(x, y, 1, H, col);                                                                                // filled hills
+      if (wi === 0) { rect(x, y, 1, 2, col); if (layer) rect(x, y + 2, 1, H, P.fill); }
+      else if (wi === 5) rect(x, Math.round(y / 6) * 6, 1, H, col);   // stepped 8-bit hills
+      else rect(x, y, 1, H, col);
       if (wi === 4 && layer === 0 && Math.floor(wx) % 16 === 0) for (let t = 0; t < 12; t++) rect(x - t / 3, y - 14 + t, 1 + (t * 2) / 3, 1, "#1f5a3a");   // pines
       if (wi === 1 && layer === 1 && Math.floor(wx) % 37 === 0) { rect(x - 3, y - 9, 6, 9, "#4a5a4c"); rect(x - 2, y - 11, 4, 2, "#4a5a4c"); }   // gravestones
+      if (wi === 6 && layer === 1 && Math.floor(wx) % 23 === 0) for (let t = 0; t < 16; t++) rect(x + Math.sin(S.t * 2 + t / 3 + wx) * 1.5, y - t, 2, 1, "#1f7a5a");   // seaweed
     }
   }
 }
@@ -519,20 +646,36 @@ function ground(wi) {
     for (let x = Math.floor(x0); x < x1; x += 12) for (let r = 0; r < 4; r++) rect(x + (r % 2) * 6, GROUND + 4 + r * 8, 11, 7, P.stone);
     rect(x0, GROUND, x1 - x0, 3, P.top); rect(x0, GROUND + 3, x1 - x0, 1, P.topD);
     if (wi === 2) for (let x = Math.ceil((x0 + S.x) / 14) * 14 - S.x; x < x1 - 6; x += 14) rect(x, GROUND + 10, 7, 2, C.yel);   // road markings
+    else if (wi === 7) for (let x = Math.ceil((x0 + S.x) / 20) * 20 - S.x; x < x1 - 2; x += 20) rect(x, GROUND + 5, 2, H, "#00e5ff33");
     else for (let x = Math.ceil(x0 / 5) * 5; x < x1; x += 5) rect(x, GROUND - 1 - ((x * 7 + Math.floor(s.x0)) % 3 === 0 ? 1 : 0), 1, 1, P.grass);
   }
   for (const sp of S.spikes) {
     const x = sp.x - S.x;
     if (sp.kind === "cone") { for (let i = 0; i < 6; i++) rect(x - 5 + i * 0.8, GROUND - 2 - i * 2, 10 - i * 1.6, 2, i === 2 ? C.white : C.orange); rect(x - 6, GROUND - 2, 12, 2, "#c45a1c"); }
     else if (sp.kind === "thorn") { circle(x, GROUND - 4, 7, "#2f7a3a"); for (const [a, b] of [[-6, -9], [0, -12], [6, -9], [-9, -4], [9, -4]]) rect(x + a, GROUND + b, 2, 3, "#c86cff"); }
+    else if (sp.kind === "block") { rect(x - 8, GROUND - 15, 16, 15, "#0f380f"); rect(x - 7, GROUND - 14, 14, 6, "#306230"); rect(x - 7, GROUND - 7, 6, 6, "#306230"); rect(x + 1, GROUND - 7, 6, 6, "#306230"); rect(x - 5, GROUND - 12, 2, 2, "#9bbc0f"); }
     else for (const dx of [-6, 0, 6]) for (let i = 0; i < 5; i++) rect(x + dx - 3 + i * 0.6, GROUND - 2 - i * 2, 6 - i * 1.2, 2, i >= 3 ? C.red : C.white);
+  }
+  for (const l of S.lasers) {
+    const x = l.x - S.x, on = ((S.t + l.ph) % 2) < 1.2;
+    rect(x - 10, GROUND - 14, 3, 14, "#3a3a5a"); rect(x + 7, GROUND - 14, 3, 14, "#3a3a5a"); rect(x - 10, GROUND - 15, 3, 2, on ? C.red : "#552233"); rect(x + 7, GROUND - 15, 3, 2, on ? C.red : "#552233");
+    if (on) { rect(x - 7, GROUND - 8, 14, 2, "#ff2a5a"); g.globalAlpha = 0.4; rect(x - 7, GROUND - 10, 14, 6, "#ff2a5a"); g.globalAlpha = 1; }
+    else for (let k = 0; k < 14; k += 3) rect(x - 7 + k, GROUND - 7, 1, 1, "#ff2a5a");
   }
   for (const m of S.shrooms) { const x = m.x - S.x; rect(x - 2, GROUND - 7, 4, 7, "#f0e8d8"); circle(x, GROUND - 9, 6, "#ff4d6a"); rect(x - 6, GROUND - 9, 12, 2, "#ff4d6a"); rect(x - 3, GROUND - 13, 2, 2, C.white); rect(x + 2, GROUND - 11, 2, 2, C.white); }
   for (const f of S.flagsW) { const x = f.x - S.x; rect(x, GROUND - 44, 2, 44, C.white); rect(x + 2, GROUND - 44, 18, 11, f.hit ? C.teal : C.yel); rect(x + 6, GROUND - 41, 2, 2, C.ink); rect(x + 8, GROUND - 39, 2, 2, C.ink); rect(x + 10, GROUND - 41, 2, 2, C.ink); rect(x + 12, GROUND - 43, 2, 2, C.ink); }
 }
 function ghosts() {
   for (const q of S.ghosts) {
-    const x = q.x - S.x, y = GROUND - 34 + Math.sin(S.t * 2.2 + q.ph) * 24;
+    const x = q.x - S.x;
+    if (q.kind === "jelly") {
+      const y = GROUND - 34 + Math.sin(S.t * 3.1 + q.ph) * 22;
+      g.globalAlpha = 0.9; circle(x, y - 2, 7, "#ff8be8"); rect(x - 7, y - 2, 14, 3, "#ff8be8"); g.globalAlpha = 1;
+      for (let k = 0; k < 4; k++) for (let t = 0; t < 7; t++) rect(x - 5 + k * 3 + Math.sin(S.t * 6 + t + k) * 1, y + 2 + t, 1, 1, "#ffb8f0");
+      rect(x - 3, y - 4, 2, 2, C.ink); rect(x + 2, y - 4, 2, 2, C.ink);
+      continue;
+    }
+    const y = GROUND - 34 + Math.sin(S.t * 2.2 + q.ph) * 24;
     g.globalAlpha = 0.88; circle(x, y - 3, 7, "#e8f4ec"); rect(x - 7, y - 3, 14, 8, "#e8f4ec");
     for (let k = 0; k < 4; k++) rect(x - 7 + k * 4, y + 5 + (Math.floor(S.t * 6 + k) % 2), 3, 2, "#e8f4ec");
     g.globalAlpha = 1; rect(x - 4, y - 4, 2, 3, C.ink); rect(x + 2, y - 4, 2, 3, C.ink); rect(x - 1, y + 1, 3, 2, C.ink);
@@ -546,6 +689,21 @@ function meteors() {
     circle(mx, my, 4, C.orange); rect(mx - 1, my - 2, 2, 2, C.yel);
   }
 }
+function boss() {
+  const B = S.boss; if (!B) return;
+  const x = 150, y = GROUND - 62 + Math.sin(S.t * 3) * 4, flash = B.tele > 0 && Math.floor(B.tele * 16) % 2 === 0;
+  const enter = Math.min(1, B.t / 0.6), bx = x + (1 - enter) * 60;
+  rect(bx - 16, y - 18, 32, 36, C.ink); rect(bx - 15, y - 17, 30, 34, flash ? C.white : C.orange); rect(bx - 11, y - 13, 22, 14, C.white);
+  mark(bx - 9, y - 12, false, 2.4);
+  rect(bx - 10, y + 5, 6, 3, C.ink); rect(bx + 4, y + 5, 6, 3, C.ink); rect(bx - 12, y + 3, 6, 2, C.ink); rect(bx + 6, y + 3, 6, 2, C.ink);   // angry brows/eyes
+  for (let k = 0; k < 5; k++) rect(bx - 12 + k * 5, y + 18, 3, 3, "#9c3f1c");
+  if (B.tele > 0) {   // where the shot will go
+    const ay = B.kind === "low" ? GROUND - 8 : GROUND - 46;
+    for (let k = 0; k < 3; k++) rect(bx - 26 - k * 7, ay - 1, 4, 3, B.kind === "low" ? C.yel : C.red);
+    rect(bx - 48, ay - 4, 2, 9, B.kind === "low" ? C.yel : C.red);
+  }
+}
+function shots() { for (const p of S.shots) { if (p.dead) continue; const x = p.x - S.x; circle(x, p.y, 5, p.kind === "low" ? C.yel : C.red); mark(x - 4, p.y - 4, false, 1); for (let k = 1; k < 4; k++) rect(x + 5 + k * 4, p.y - 1, 3, 2, "#ffffff55"); } }
 function mark(x, y, good, s = 1) {   // ✔ / ✖ drawn in pixels
   const pts = good ? [[0, 2], [1, 3], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]] : [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [4, 0], [3, 1], [1, 3], [0, 4]];
   for (const [a, b] of pts) rect(x + a * s, y + b * s, 2 * s, 2 * s, good ? C.teal : C.red);
@@ -564,7 +722,7 @@ function powIcon(kind, x, y) {   // 8x8 pixel icons
   const c = C.ink;
   if (kind === "shield") { rect(x, y, 8, 5, c); rect(x + 1, y + 5, 6, 2, c); rect(x + 3, y + 7, 2, 1, c); rect(x + 2, y + 1, 4, 3, POWS.shield.col); }
   else if (kind === "magnet") { rect(x, y, 2, 6, c); rect(x + 6, y, 2, 6, c); rect(x, y + 6, 8, 2, c); rect(x, y, 2, 2, C.white); rect(x + 6, y, 2, 2, C.white); }
-  else if (kind === "x2") { for (const [a, b] of [[0, 1], [1, 2], [2, 3], [0, 5], [1, 4], [2, 3], [3, 2], [3, 4], [4, 1], [4, 5]]) rect(x + a, y + b, 1, 1, c); rect(x + 5, y + 1, 3, 1, c); rect(x + 7, y + 2, 1, 2, c); rect(x + 5, y + 4, 3, 1, c); rect(x + 5, y + 5, 1, 1, c); rect(x + 5, y + 6, 3, 1, c); }
+  else if (kind === "x2") { for (const [a, b] of [[0, 1], [1, 2], [2, 3], [0, 5], [1, 4], [3, 2], [3, 4], [4, 1], [4, 5]]) rect(x + a, y + b, 1, 1, c); rect(x + 5, y + 1, 3, 1, c); rect(x + 7, y + 2, 1, 2, c); rect(x + 5, y + 4, 3, 1, c); rect(x + 5, y + 5, 1, 1, c); rect(x + 5, y + 6, 3, 1, c); }
   else if (kind === "radar") { rect(x + 1, y + 2, 6, 4, c); rect(x, y + 3, 8, 2, c); rect(x + 3, y + 3, 2, 2, C.white); }
   else { rect(x + 1, y + 1, 2, 2, c); rect(x + 5, y + 1, 2, 2, c); rect(x, y + 2, 8, 3, c); rect(x + 1, y + 5, 6, 1, c); rect(x + 2, y + 6, 4, 1, c); rect(x + 3, y + 7, 2, 1, c); }
 }
@@ -576,10 +734,10 @@ function powerups() {
     rect(x - 7, y - 7, 14, 14, C.ink); rect(x - 6, y - 6, 12, 12, col); powIcon(p.kind, x - 4, y - 4);
   }
 }
-function drawSprite(row, pose, x, y, alpha = 1) {
+function drawSprite(row, pose, x, y, alpha = 1, ctx = g) {
   if (!img.complete || !ATLAS.cw) return;
   const col = ATLAS.poses.indexOf(pose), cw = ATLAS.cw, ch = ATLAS.ch;
-  g.save(); g.globalAlpha = alpha; g.drawImage(img, col * cw, row * ch, cw, ch, Math.round(x - cw / 2), Math.round(y - ch), cw, ch); g.restore();
+  ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(img, col * cw, row * ch, cw, ch, Math.round(x - cw / 2), Math.round(y - ch), cw, ch); ctx.restore();
 }
 function legs(row, x, y, phase, air) {   // two legs under the sprite's torso, running cycle
   const L = ATLAS.legs && ATLAS.legs[row]; if (!L) return;
@@ -588,7 +746,8 @@ function legs(row, x, y, phase, air) {   // two legs under the sprite's torso, r
 }
 function heroes() {
   const blink = S.inv > 0 && Math.floor(S.t * 12) % 2 === 0;
-  const kx = PX - 26, ky = GROUND - 58 + Math.sin(S.t * 3) * 3;   // Чек hovers behind and above, scanning ahead
+  const pRow = hero === 1 ? 0 : SKINS[skin].row, buddyRow = hero === 1 ? SKINS[skin].row : 0;
+  const kx = PX - 26, ky = GROUND - 58 + Math.sin(S.t * 3) * 3;   // the buddy hovers behind and above, scanning ahead
   if (S.scanT > 0 && S.scanTo && !S.scanTo.got) {
     const tx = S.scanTo.x - S.x, ty = S.scanTo.y; g.globalAlpha = 0.85;
     for (let i = 0; i <= 24; i++) { const u = i / 24; if ((i + Math.floor(S.t * 30)) % 3 === 0) continue; rect(kx + 8 + (tx - kx - 8) * u, ky - 25 + (ty - ky + 25) * u, 2, 1, C.yel); }
@@ -596,15 +755,15 @@ function heroes() {
   }
   if (S.radar > 0) { g.globalAlpha = 0.25; circle(kx, ky - 18, 16, POWS.radar.col); g.globalAlpha = 1; }
   rect(kx - 6, ky + 1, 12, 2, "rgba(61,242,196,.35)");
-  drawSprite(0, S.scanT > 0 ? "scan" : S.over ? "hurt" : S.win > 0 ? "win" : "run", kx, ky + 2);
-  const row = SKINS[skin].row;
+  drawSprite(buddyRow, S.scanT > 0 ? "scan" : S.over ? "hurt" : S.win > 0 ? "win" : "run", kx, ky + 2);
   if (!blink) {
-    const pose = S.hurt > 0 || S.over ? "hurt" : !S.onGround ? "jump" : S.win > 0 ? "win" : "run";
+    const pose = S.hurt > 0 || S.over ? "hurt" : !S.onGround ? (S.hover > 0 ? "scan" : "jump") : S.win > 0 ? "win" : "run";
     const bobY = S.onGround ? Math.abs(Math.sin(S.x / 9)) * -1.5 : 0;
-    legs(row, PX, S.py, S.x / 9, !S.onGround);
-    drawSprite(row, pose, PX, S.py + 1 + bobY);
+    if (S.hover > 0) for (let k = 0; k < 3; k++) rect(PX - 6 + k * 5, S.py + 2 + ((S.t * 30 + k * 3) % 6), 2, 2, "#9dffe6");   // hover jets
+    legs(pRow, PX, S.py, S.x / 9, !S.onGround);
+    drawSprite(pRow, pose, PX, S.py + 1 + bobY);
   }
-  if (S.shield > 0 && (S.shield > 3 || Math.floor(S.t * 8) % 2 === 0)) {   // bubble ring, blinks before it runs out
+  if (S.shield > 0 && (S.shield > 3 || Math.floor(S.t * 8) % 2 === 0)) {
     const cx = PX, cy = Math.round(S.py - 20);
     for (let a = 0; a < 40; a++) { const t = (a / 40) * Math.PI * 2; rect(cx + Math.cos(t) * 21, cy + Math.sin(t) * 23, 2, 2, (a + Math.floor(S.t * 20)) % 5 ? POWS.shield.col : C.white); }
   }
@@ -615,7 +774,7 @@ function draw() {
   g.save();
   if (S.shake > 0) g.translate(Math.round(rnd(-2, 2)), Math.round(rnd(-2, 2)));
   sky(wi); ground(wi);
-  powerups(); S.carts_.forEach(cartridge); ghosts(); meteors();
+  powerups(); S.carts_.forEach(cartridge); ghosts(); meteors(); boss(); shots();
   heroes();
   for (const p of S.fx) { g.globalAlpha = Math.max(0, 1 - p.t / p.life); rect(p.x, p.y, 2, 2, p.c); }
   g.globalAlpha = 1;
@@ -630,49 +789,155 @@ function hud() {
   $("pows").textContent = act.join(" · ");
 }
 
-// ---------- flow ----------
-let state = "menu", last = 0;
+// ---------- screens ----------
+const SCREENS = ["menu", "heroes", "ach", "top", "code", "pause", "over"];
+function show(id) { for (const s of SCREENS) $(s).hidden = s !== id; $("hud").hidden = !(id === null || id === "pause"); $("pauseBtn").hidden = id !== null; }
 function showMenu() {
-  state = "menu"; musicStop(); clearToast(); reset(); generate();
-  $("over").hidden = true; $("tasks").hidden = true; $("hud").hidden = true; $("menu").hidden = false;
-  $("bestMenu").textContent = best ? "Рекорд: " + best : ""; $("starsMenu").textContent = stars;
+  state = "menu"; musicStop(); clearToast(); reset(); generate(); show("menu");
+  $("bestMenu").textContent = best ? "Рекорд: " + best + " · ⭐ " + stars : stars ? "⭐ " + stars : "";
 }
-function openTasks() { clearToast(); viewSkin = skin; renderTasks(); $("menu").hidden = true; $("over").hidden = true; $("tasks").hidden = false; }
+function li(main, sub, right, cls) {
+  const el = document.createElement("li"); if (cls) el.className = cls;
+  const a = document.createElement("span"); a.textContent = main;
+  if (sub) { const s = document.createElement("span"); s.className = "sub"; s.textContent = sub; a.append(s); }
+  const b = document.createElement("span"); b.textContent = right; el.append(a, b); return el;
+}
+function renderHeroes() {
+  $("taskList").replaceChildren(...daily.list.map((t) => li((t.done ? "✔ " : "") + TASKS[t.id].text(t.n), "", t.done ? "+1 ⭐" : Math.min(t.prog, t.n) + " / " + t.n, t.done ? "done" : "")));
+  $("starsN").textContent = stars;
+  $("charName").textContent = HEROES[hero].name; $("charInfo").textContent = HEROES[hero].info;
+  const s = SKINS[viewSkin], open = skinOpen(viewSkin);
+  $("skinName").replaceChildren();
+  const nm = document.createElement("span"); nm.textContent = s.name + (viewSkin === skin ? " · выбран" : ""); $("skinName").append(nm);
+  if (!open) { const l = document.createElement("span"); l.className = "lock"; l.textContent = s.secret ? " · 🔒 код из канала" : ` · 🔒 нужно ${s.cost} ⭐`; $("skinName").append(l); }
+  const pc = $("skinCv").getContext("2d"); pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 34, 46);
+  if (img.complete && ATLAS.cw) { pc.globalAlpha = open ? 1 : 0.3; pc.drawImage(img, 3 * ATLAS.cw, s.row * ATLAS.ch, ATLAS.cw, ATLAS.ch, 0, 0, 34, 46); pc.globalAlpha = 1; }
+}
+function pickSkin(d) { viewSkin = (viewSkin + d + SKINS.length) % SKINS.length; if (skinOpen(viewSkin)) { skin = viewSkin; store.set("ckrun-skin", String(skin)); } renderHeroes(); }
+function pickHero() { hero = 1 - hero; store.set("ckrun-hero", HEROES[hero].id); renderHeroes(); }
+function openHeroes() { clearToast(); viewSkin = skin; renderHeroes(); show("heroes"); }
+function openAch() {
+  clearToast(); checkAch({}, true);
+  $("achCount").textContent = `Открыто ${achDone.length} из ${ACH.length} · каждое даёт ⭐`;
+  $("achList").replaceChildren(...ACH.map((a) => li((achDone.includes(a.id) ? "🎖 " : "· ") + a.name, a.sub, achDone.includes(a.id) ? "+1 ⭐" : "", achDone.includes(a.id) ? "done" : "")));
+  show("ach");
+}
+
+// ---------- leaderboard (works once LB_URL points at the Cloudflare Worker; otherwise personal best only) ----------
+async function lbFetch(path, body) {
+  const r = await fetch(LB_URL.replace(/\/$/, "") + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-init-data": inTg ? tg.initData : "" }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error("http " + r.status); return r.json();
+}
+async function openTop() {
+  clearToast(); show("top"); $("topList").replaceChildren();
+  if (!LB_URL) { $("topInfo").textContent = "Твой рекорд: " + best + ". Общая таблица игроков скоро появится."; return; }
+  $("topInfo").textContent = "Загружаю…";
+  try {
+    const d = await lbFetch("/top");
+    $("topList").replaceChildren(...d.top.map((r, i) => li(`${i + 1}. ${r.name}`, "", String(r.score), d.me && d.me.id === r.id ? "me" : "")));
+    $("topInfo").textContent = d.me ? `Твоё место: ${d.me.rank} · рекорд ${d.me.score}` : inTg ? "Сыграй, чтобы попасть в таблицу" : "Таблица видна всем, а попасть в неё можно, играя в Telegram";
+  } catch (e) { $("topInfo").textContent = "Таблица не загрузилась. Твой рекорд: " + best; }
+}
+async function submitScore(total) {
+  if (!LB_URL || !inTg) return;
+  try { const d = await lbFetch("/score", { score: total, meters: S.run.meters, carts: S.run.carts, bosses: S.run.bosses }); if (d && d.rank) { $("overRank").textContent = `🏆 Место в общей таблице: ${d.rank}`; $("overRank").hidden = false; } } catch (e) {}
+}
+
+// ---------- secret codes ----------
+async function sha256hex(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function tryCode() {
+  const raw = $("codeIn").value, code = raw.toUpperCase().replace(/Ё/g, "Е").replace(/[^A-ZА-Я0-9]/g, "");
+  if (!code) return;
+  let h = ""; try { h = await sha256hex("ckrun:" + code); } catch (e) { $("codeMsg").textContent = "Не получилось проверить код на этом устройстве."; return; }
+  const c = CODES.find((x) => x.h === h), used = jget("ckrun-codes", []);
+  const now = new Date(), d = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  if (!c) { $("codeMsg").textContent = "Такого кода нет. Проверь пост в канале."; SFX.bad(); return; }
+  if (d < c.from || d > c.to) { $("codeMsg").textContent = "Этот код уже не действует — ищи свежий в канале."; return; }
+  if (used.includes(h)) { $("codeMsg").textContent = "Этот код уже введён ✔"; return; }
+  used.push(h); store.set("ckrun-codes", JSON.stringify(used));
+  store.set("ckrun-agent", "1"); addStars(2); checkAch({}, true);
+  $("codeMsg").textContent = "Код принят! Скин «Агент» открыт, +2 ⭐"; SFX.task(); haptic("note", "success");
+  skin = SKINS.findIndex((s) => s.secret); store.set("ckrun-skin", String(skin));
+}
+
+// ---------- share: a picture of the result + a link to the game ----------
+function resultCard(total) {
+  const c = document.createElement("canvas"); c.width = 160; c.height = 200; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const P = WORLDS[S.run.world % WORLDS.length].pal;
+  P.bands.forEach((col, i) => { x.fillStyle = col; x.fillRect(0, i * 40, 160, 40); });
+  x.fillStyle = "rgba(14,11,30,.55)"; x.fillRect(8, 8, 144, 184);
+  x.fillStyle = C.yel; x.font = "bold 14px monospace"; x.textAlign = "center"; x.fillText("ЧЕКПОИНТ-РАН", 80, 28);
+  x.fillStyle = C.white; x.font = "bold 28px monospace"; x.fillText(String(total), 80, 64);
+  x.font = "10px monospace"; x.fillStyle = "#cdbff5";
+  x.fillText(`${S.run.meters} м · ✔ ${S.run.carts} · боссы ${S.run.bosses}`, 80, 82);
+  x.fillText("мир: " + WORLDS[S.run.world % WORLDS.length].name, 80, 96);
+  drawSprite(hero === 1 ? 0 : SKINS[skin].row, "win", 80, 160, 1, x);
+  x.fillStyle = C.yel; x.font = "bold 11px monospace"; x.fillText("Побьёшь?", 80, 180);
+  x.fillStyle = C.teal; x.font = "8px monospace"; x.fillText("t.me/checkpoint_run_bot/run", 80, 191);
+  const big = document.createElement("canvas"); big.width = 640; big.height = 800; const bx = big.getContext("2d"); bx.imageSmoothingEnabled = false; bx.drawImage(c, 0, 0, 640, 800);
+  return big;
+}
+async function share() {
+  const total = S.score + Math.floor(S.x / 10);
+  const text = `Я набрал ${total} очков в «Чекпоинт-ране» 🎮 Побьёшь?`;
+  try {
+    const blob = await new Promise((res) => resultCard(total).toBlob(res, "image/png"));
+    const file = blob && new File([blob], "checkpoint-run.png", { type: "image/png" });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + " " + GAME_LINK }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = "https://t.me/share/url?url=" + encodeURIComponent(GAME_LINK) + "&text=" + encodeURIComponent(text);
+  if (inTg) { try { tg.openTelegramLink(url); return; } catch (e) {} }
+  window.open(url, "_blank");
+}
+
+// ---------- flow ----------
 function start() {
   unlockAudio();
-  reset(); generate(); state = "play";
-  $("menu").hidden = true; $("over").hidden = true; $("tasks").hidden = true; $("hud").hidden = false; hud();
+  reset(); generate(); state = "play"; show(null); hud();
+  if (!store.get("ckrun-tut")) { S.tut = 1; store.set("ckrun-tut", "1"); hint("Тапни по экрану — " + (hero ? "Чек" : "Поинт") + " прыгнет", 99); }
   musicStart();
 }
+function pauseGame() { if (state !== "play" || !S || S.over) return; state = "pause"; musicStop(); show("pause"); }
+function resumeGame() { if (state !== "pause") return; state = "play"; show(null); unlockAudio(); musicStart(); }
 function gameOver() {
   S.over = true; state = "over"; musicStop(); SFX.over();
-  checkTasks(true);
+  S.run.done = true; checkTasks(true);
   const total = S.score + Math.floor(S.x / 10), isBest = total > best;
   if (isBest) { best = total; store.set("ckrun-best", String(best)); }
+  $("overRank").hidden = true;
+  submitScore(total);
   setTimeout(() => {
     $("final").textContent = total;
-    $("finalInfo").textContent = (isBest ? "Новый рекорд! " : "Рекорд: " + best + ". ") + "Пробежал " + Math.floor(S.x / 10) + " м, поймал халявы: " + S.carts + ", мир: " + WORLDS[S.run.world % WORLDS.length].name + ".";
-    const done = daily.list.filter((t) => t.done).length;
-    $("overTasks").textContent = "Задания дня: " + done + " из 3 · ⭐ " + stars;
-    clearToast(); $("over").hidden = false;
-    if (window.TelegramGameProxy && /tgShareScoreUrl/.test(location.hash)) $("share").hidden = false;
+    $("finalInfo").textContent = (isBest ? "Новый рекорд! " : "Рекорд: " + best + ". ") + `${S.run.meters} м, ✔ ${S.run.carts}, боссов: ${S.run.bosses}, мир: ${WORLDS[S.run.world % WORLDS.length].name}.`;
+    $("overTasks").textContent = "Задания дня: " + daily.list.filter((t) => t.done).length + " из 3 · достижений " + achDone.length + " · ⭐ " + stars;
+    clearToast(); show("over"); $("hud").hidden = false;
   }, 700);
 }
 $("play").addEventListener("click", start);
 $("again").addEventListener("click", start);
-$("openTasks").addEventListener("click", openTasks);
-$("overMenu").addEventListener("click", openTasks);
-$("tasksBack").addEventListener("click", showMenu);
+$("openHeroes").addEventListener("click", openHeroes);
+$("openAch").addEventListener("click", openAch);
+$("openTop").addEventListener("click", openTop);
+$("openCode").addEventListener("click", () => { clearToast(); $("codeMsg").textContent = ""; show("code"); });
+$("codeGo").addEventListener("click", tryCode);
+$("codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") tryCode(); });
+$("overMenu").addEventListener("click", showMenu);
+$("share").addEventListener("click", share);
+$("resume").addEventListener("click", resumeGame);
+$("quit").addEventListener("click", showMenu);
+$("pauseBtn").addEventListener("click", (e) => { e.stopPropagation(); pauseGame(); });
+document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", showMenu));
 $("skinPrev").addEventListener("click", () => pickSkin(-1));
 $("skinNext").addEventListener("click", () => pickSkin(1));
+$("charPrev").addEventListener("click", pickHero);
+$("charNext").addEventListener("click", pickHero);
 $("snd").addEventListener("click", (e) => { e.stopPropagation(); setSound(!soundOn); });
 $("snd").textContent = soundOn ? "🔊" : "🔇"; $("snd").setAttribute("aria-pressed", String(soundOn));
-$("share").addEventListener("click", () => { try { window.TelegramGameProxy.shareScore(); } catch (e) {} });
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
   if (state === "play" || state === "over") update(dt);
-  else { S.t += dt; S.x += 40 * dt; generate(); }
-  draw();
+  else if (state === "menu") { S.t += dt; S.x += 40 * dt; generate(); }
+  if (!(state === "play" && S.tut === 1)) draw();
   requestAnimationFrame(loop);
 }
 fit(); showMenu();
